@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="bn" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <title>নতুন নিবন্ধন</title>
+    <meta name="theme-color" content="#25D366">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f0f2f5; color: #333; }
+        .container { max-width: 480px; margin: 0 auto; background: #fff; min-height: 100vh; padding: 30px 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h2 { color: #128C7E; text-align: center; margin-top: 0; }
+        label { display: block; margin-top: 12px; font-size: 14px; font-weight: bold; color: #555; }
+        input, select { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+        button { width: 100%; padding: 14px; margin-top: 20px; background: #25D366; color: #fff; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; }
+        button:disabled { opacity: 0.7; }
+        .hint { font-size: 12px; color: #888; margin-top: 4px; }
+        .msg { padding: 12px; border-radius: 8px; margin-top: 15px; font-size: 15px; display: none; line-height: 1.6; }
+        .msg.error { background: #fdecea; color: #c62828; }
+        .msg.success { background: #e8f8ee; color: #1b5e20; }
+        .id-box { font-size: 22px; font-weight: bold; color: #128C7E; text-align: center; margin: 10px 0; letter-spacing: 1px; }
+        .back { display: block; text-align: center; margin-top: 20px; color: #128C7E; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body translate="no">
+<div class="container">
+    <h2>📝 নতুন নিবন্ধন</h2>
+
+    <form id="regForm" onsubmit="return false;">
+        <label>পুরো নাম</label>
+        <input type="text" id="name" placeholder="আপনার নাম লিখুন" required>
+
+        <label>ফোন নম্বর</label>
+        <input type="tel" id="phone" placeholder="01XXXXXXXXX" maxlength="11" required>
+        <div class="hint">এই নম্বর দিয়ে পরে লগইন করতে হবে</div>
+
+        <label>কোর্সের ধরন</label>
+        <select id="courseType">
+            <option value="Free">Free (ফ্রি কোর্স)</option>
+            <option value="Private">Private (প্রাইভেট কোর্স)</option>
+        </select>
+
+        <label>পাসওয়ার্ড (PIN) তৈরি করুন</label>
+        <input type="password" id="password" placeholder="কমপক্ষে ৪ অক্ষর" minlength="4" required>
+        <div class="hint">এই পাসওয়ার্ড দিয়ে লগইন করবেন। কাউকে জানাবেন না।</div>
+
+        <button id="submitBtn" onclick="submitRegister()">নিবন্ধন করুন</button>
+    </form>
+
+    <div id="msgBox" class="msg"></div>
+
+    <a class="back" href="index.html">← লগইন পেজে ফিরে যান</a>
+</div>
+
+<script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzdBbJNyuPXYqTPYwb5ysQwr-Mr8zAN9NTjd6gxfgq66_ED415lXcVzIKaXasC3a0fBvA/exec";
+
+    function showMsg(text, type) {
+        const box = document.getElementById('msgBox');
+        box.className = 'msg ' + type;
+        box.innerHTML = text;
+        box.style.display = 'block';
+    }
+
+    async function submitRegister() {
+        const name = document.getElementById('name').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const courseType = document.getElementById('courseType').value;
+        const password = document.getElementById('password').value.trim();
+        const btn = document.getElementById('submitBtn');
+
+        if (!name || !phone || !password) {
+            showMsg('সব তথ্য দিন।', 'error');
+            return;
+        }
+        if (!/^01[0-9]{9}$/.test(phone)) {
+            showMsg('সঠিক ফোন নম্বর দিন (01XXXXXXXXX)।', 'error');
+            return;
+        }
+        if (password.length < 4) {
+            showMsg('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।', 'error');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'অপেক্ষা করুন...';
+        console.log('[REG] submitting registration');
+
+        try {
+            // text/plain avoids a CORS preflight, which Apps Script cannot answer
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'register', name, phone, courseType, password })
+            });
+            const data = await res.json();
+            console.log('[REG] response', data);
+
+            if (data.status === 'success') {
+                document.getElementById('regForm').style.display = 'none';
+                showMsg(
+                    '🎉 <b>অভিনন্দন, ' + name + '!</b><br>' +
+                    'আপনার নিবন্ধন সফলভাবে জমা হয়েছে।<br><br>' +
+                    'আপনার আইডি:' +
+                    '<div class="id-box">' + data.studentId + '</div>' +
+                    'আইডিটি সংরক্ষণ করে রাখুন। অ্যাডমিন অনুমোদন দিলে আপনি ফোন নম্বর ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।',
+                    'success'
+                );
+            } else {
+                showMsg(data.message || 'কিছু একটা ভুল হয়েছে।', 'error');
+                btn.disabled = false;
+                btn.textContent = 'নিবন্ধন করুন';
+            }
+        } catch (err) {
+            console.log('[REG] network error', err);
+            showMsg('নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।', 'error');
+            btn.disabled = false;
+            btn.textContent = 'নিবন্ধন করুন';
+        }
+    }
+</script>
+</body>
+</html>
