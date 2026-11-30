@@ -162,19 +162,21 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Success */
+        /* Success modal */
         #successModal {
             display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
             z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+            overflow-y: auto;
         }
         .modal-box {
-            background: #fff; border-radius: 22px; padding: 28px 22px; max-width: 380px; width: 100%;
-            text-align: center; animation: pop .35s ease-out;
+            background: #fff; border-radius: 22px; padding: 28px 22px; max-width: 400px; width: 100%;
+            text-align: center; animation: pop .35s ease-out; margin: auto;
         }
         @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         .check {
             width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 10px;
             background: var(--green); color: #fff; font-size: 40px; line-height: 72px;
+            animation: pop .5s ease-out;
         }
         .sid {
             font-size: 26px; font-weight: 800; color: var(--green-dark); letter-spacing: 1px;
@@ -182,8 +184,21 @@
             word-break: break-all;
         }
         .copy-btn {
-            background: #fff; color: var(--green-dark); border: 1.5px solid var(--green);
-            font-size: 15px; padding: 10px; margin-top: 0;
+            width: 100%; background: #fff; color: var(--green-dark); border: 1.5px solid var(--green);
+            font-size: 15px; padding: 10px; margin-top: 0; border-radius: 12px; font-weight: 700; cursor: pointer;
+        }
+        .wa-btn {
+            display: block; background: #25D366; color: #fff; border-radius: 12px; padding: 13px;
+            margin-top: 12px; text-decoration: none; font-weight: 700; font-size: 16px;
+        }
+        .step-box {
+            background: #fff7ed; border-left: 4px solid #f97316; border-radius: 10px;
+            padding: 10px 12px; margin-top: 16px; font-size: 13px; color: #9a3412;
+            text-align: left; line-height: 1.6;
+        }
+        #waText {
+            width: 100%; min-height: 120px; margin-top: 10px; font-size: 14px; line-height: 1.6;
+            background: #f9fafb; text-align: left;
         }
 
         @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
@@ -338,6 +353,7 @@
 
 <div id="overlay"><div class="spinner"></div><div id="overlayText">অপেক্ষা করুন...</div></div>
 
+<!-- Success modal -->
 <div id="successModal">
     <div class="modal-box">
         <div class="check">✓</div>
@@ -346,6 +362,16 @@
         <p style="margin:14px 0 0; font-weight:600;">আপনার স্টুডেন্ট আইডি</p>
         <div class="sid" id="sId"></div>
         <button class="copy-btn" type="button" onclick="copyId()">আইডি কপি করুন</button>
+
+        <div class="step-box">
+            <b>ধাপ ১:</b> উপরের <b>আইডি কপি করুন</b> বাটনে চাপুন।<br>
+            <b>ধাপ ২:</b> স্যারকে WhatsApp-এ আইডিটি পাঠান। নিচের বার্তাটি কপি করে পাঠাতে পারেন।
+        </div>
+
+        <textarea id="waText" readonly></textarea>
+        <button class="copy-btn" type="button" onclick="copyWaText()">বার্তাটি কপি করুন</button>
+        <a id="waLink" class="wa-btn" href="#" target="_blank" rel="noopener">স্যারকে WhatsApp-এ পাঠান</a>
+
         <p style="font-size:13px; color:var(--muted); margin-top:14px;">অ্যাডমিন অনুমোদন দিলে আপনি ফোন নম্বর ও PIN দিয়ে লগইন করতে পারবেন।</p>
         <a class="back" href="index.html">লগইন পেজে যান</a>
     </div>
@@ -353,6 +379,7 @@
 
 <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzdBbJNyuPXYqTPYwb5ysQwr-Mr8zAN9NTjd6gxfgq66_ED415lXcVzIKaXasC3a0fBvA/exec";
+    const TEACHER_WHATSAPP = '8801XXXXXXXXX'; // স্যারের নম্বর: দেশের কোডসহ, + ও 0 ছাড়া
     const MAX_ORIGINAL_BYTES = 5 * 1024 * 1024;
     const MAX_COMPRESSED_BYTES = 100 * 1024;
     const COMPRESS_TARGET_MB = MAX_COMPRESSED_BYTES / (1024 * 1024);
@@ -408,7 +435,6 @@
         $('age').value = (a === null || a < 0) ? '' : a + ' বছর';
     }
 
-    // Date cannot be in the future
     $('dateOfBirth').max = new Date().toISOString().split('T')[0];
 
     // ================= VALIDATORS =================
@@ -463,14 +489,12 @@
         el.addEventListener('change', handler);
     });
 
-    // Referral code always uppercase
     $('referralCode').addEventListener('input', e => {
         const pos = e.target.selectionStart;
         e.target.value = e.target.value.toUpperCase();
         e.target.setSelectionRange(pos, pos);
     });
 
-    // Roll: digits only
     $('roll').addEventListener('input', e => {
         e.target.value = e.target.value.replace(/\D/g, '');
     });
@@ -632,11 +656,26 @@
         }
     }
 
+    // ================= SUCCESS + WHATSAPP =================
+    function buildWaMessage(name, studentId) {
+        return 'assalamu alaikum sir,\n' +
+            'আমার নাম: ' + name + '\n' +
+            'আমার স্টুডেন্ট আইডি: ' + studentId + '\n' +
+            'আমি নিবন্ধন করেছি। অনুগ্রহ করে আমার নিবন্ধনটি অনুমোদন দিন। ধন্যবাদ।';
+    }
+
+    function fillWaMessage(name, studentId) {
+        const msg = buildWaMessage(name, studentId);
+        $('waText').value = msg;
+        $('waLink').href = 'https://wa.me/' + TEACHER_WHATSAPP + '?text=' + encodeURIComponent(msg);
+    }
+
     function showSuccess(studentId, name) {
         studentIdValue = studentId;
         $('regForm').style.display = 'none';
         $('sName').textContent = name;
         $('sId').textContent = studentId;
+        fillWaMessage(name, studentId);
         $('successModal').style.display = 'flex';
         window.scrollTo(0, 0);
     }
@@ -648,6 +687,16 @@
         } catch (e) {
             log('clipboard failed', e && e.message);
             alert('আইডি: ' + studentIdValue);
+        }
+    }
+
+    async function copyWaText() {
+        try {
+            await navigator.clipboard.writeText($('waText').value);
+            alert('বার্তাটি কপি হয়েছে। এখন WhatsApp-এ পেস্ট করুন।');
+        } catch (e) {
+            $('waText').select();
+            alert('কপি করা যায়নি। লেখাটি সিলেক্ট করে নিজে কপি করুন।');
         }
     }
 
