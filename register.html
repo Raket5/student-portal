@@ -1,308 +1,657 @@
-// ================= CONFIG =================
-const PHOTO_FOLDER_ID = '1s5uovyTtSjWoZGC2lQTv6yh3ZU_fVR5B';
-const MAX_PHOTO_BYTES = 100 * 1024;
-const PHONE_RE = /^01[3-9]\d{8}$/;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+<!DOCTYPE html>
+<html lang="bn" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <title>নতুন নিবন্ধন | আমার ক্লাস রুম</title>
+    <meta name="theme-color" content="#25D366">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
 
-// ================= GET (login, notices, classes) =================
-function doGet(e) {
-  if (!e || !e.parameter || !e.parameter.action) {
-    return ContentService.createTextOutput("Student Portal API. Use: https://raket5.github.io/student-portal/")
-      .setMimeType(ContentService.MimeType.TEXT);
-  }
+    <style>
+        :root {
+            --green: #25D366;
+            --green-dark: #128C7E;
+            --green-soft: #e8f8ee;
+            --ink: #1f2933;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', 'Noto Sans Bengali', system-ui, sans-serif;
+            color: var(--ink);
+            background: linear-gradient(160deg, #e8f8ee 0%, #f5f7fa 45%, #eef2f7 100%);
+            min-height: 100vh;
+        }
+        .wrap { max-width: 520px; margin: 0 auto; padding: 0 14px 60px; }
 
-  var action = e.parameter.action;
-  var result;
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+            color: #fff;
+            border-radius: 0 0 26px 26px;
+            padding: 30px 22px 60px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(18,140,126,0.25);
+        }
+        .hero .badge { font-size: 42px; }
+        .hero h1 { margin: 6px 0 4px; font-size: 22px; }
+        .hero p { margin: 0; font-size: 14px; opacity: 0.92; }
 
-  try {
-    if (action == "login") {
-      var role = e.parameter.role;
-      var id = String(e.parameter.id || '').trim();
-      var pin = String(e.parameter.pin || '').trim();
+        /* Cards */
+        form { margin-top: -40px; }
+        .card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 20px 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 18px rgba(31,41,51,0.07);
+        }
+        .card-title {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 16px; font-weight: 700; color: var(--green-dark);
+            margin: 0 0 14px;
+        }
+        .card-title .num {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--green-soft); color: var(--green-dark);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 700;
+        }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid .full { grid-column: 1 / -1; }
 
-      if (role == "admin") {
-        var admins = getSheetData("Admins");
-        var admin = admins.find(function (r) {
-          return String(r.AdminEmail) == id && String(r.AdminPassword) == pin;
-        });
-        result = admin ? { status: "success", role: "admin", name: "Admin" }
-                       : { status: "error", message: "ভুল ইমেইল বা পাসওয়ার্ড" };
-      } else {
-        var students = getSheetData("Students");
-        var st = students.find(function (r) {
-          return String(r.Phone) == id && String(r.PIN) == pin;
-        });
-        result = loginStudentResult(st);
-      }
+        /* Fields */
+        .field { margin-bottom: 4px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+        label .req { color: var(--danger); }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            background: #fbfcfd;
+            color: var(--ink);
+            transition: border-color .2s, box-shadow .2s, background .2s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+        textarea { resize: vertical; min-height: 84px; }
+        input:focus, select:focus, textarea:focus {
+            outline: none; border-color: var(--green); background: #fff;
+            box-shadow: 0 0 0 4px rgba(37,211,102,0.15);
+        }
+        input.invalid, select.invalid, textarea.invalid { border-color: var(--danger); background: #fff7f7; }
+        input.valid, select.valid, textarea.valid { border-color: var(--green); }
+        input[readonly] { background: #f3f4f6; color: var(--green-dark); font-weight: 700; }
+        .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+        .hint.important {
+            background: #fff7ed; color: #9a3412; border-left: 4px solid #f97316;
+            padding: 10px 12px; border-radius: 10px; font-weight: 600; font-size: 13px;
+        }
+        .err { color: var(--danger); font-size: 12.5px; margin-top: 6px; display: none; }
+
+        /* PIN meter */
+        .meter { height: 7px; background: #eef0f3; border-radius: 6px; margin-top: 8px; overflow: hidden; }
+        #meterBar { height: 100%; width: 0; transition: width .3s, background .3s; border-radius: 6px; }
+        #meterText { font-size: 12px; margin-top: 6px; color: var(--muted); min-height: 16px; }
+
+        /* Photo */
+        .photo-box {
+            border: 2px dashed #cfd8e3; border-radius: 16px; padding: 18px;
+            text-align: center; background: #fbfcfd; cursor: pointer; position: relative;
+            transition: border-color .2s, background .2s;
+        }
+        .photo-box:hover { border-color: var(--green); background: var(--green-soft); }
+        .photo-box input[type=file] {
+            position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+        }
+        .photo-box .icon { font-size: 30px; }
+        .photo-box .txt { font-size: 14px; font-weight: 600; color: var(--green-dark); margin-top: 4px; }
+        .photo-box .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        #previewWrap { display: none; text-align: center; margin-top: 14px; }
+        #previewImg {
+            width: 120px; height: 120px; object-fit: cover; border-radius: 50%;
+            border: 4px solid var(--green); box-shadow: 0 6px 16px rgba(37,211,102,0.3);
+        }
+        .size-info {
+            display: none; margin-top: 12px; font-size: 13px; background: var(--green-soft);
+            color: #1b5e20; padding: 10px 12px; border-radius: 10px; text-align: center;
+        }
+        .size-info b { color: var(--green-dark); }
+
+        /* Submit */
+        #formMsg {
+            display: none; background: #fdecea; color: var(--danger);
+            padding: 12px 14px; border-radius: 12px; font-size: 14px; margin-bottom: 14px;
+        }
+        .submit-btn {
+            width: 100%; padding: 16px; border: none; border-radius: 14px;
+            background: linear-gradient(135deg, var(--green), var(--green-dark));
+            color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+            box-shadow: 0 8px 22px rgba(37,211,102,0.35);
+            transition: transform .1s, opacity .2s;
+        }
+        .submit-btn:active { transform: scale(0.98); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .back { display: block; text-align: center; margin-top: 18px; color: var(--green-dark); font-weight: 700; text-decoration: none; font-size: 15px; }
+
+        /* Overlay */
+        #overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+            z-index: 999; align-items: center; justify-content: center; flex-direction: column;
+            color: #fff; font-weight: 600; backdrop-filter: blur(2px);
+        }
+        .spinner {
+            width: 48px; height: 48px; border: 5px solid rgba(255,255,255,0.25);
+            border-top-color: var(--green); border-radius: 50%;
+            animation: spin 0.9s linear infinite; margin-bottom: 14px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Success */
+        #successModal {
+            display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+            z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-box {
+            background: #fff; border-radius: 22px; padding: 28px 22px; max-width: 380px; width: 100%;
+            text-align: center; animation: pop .35s ease-out;
+        }
+        @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .check {
+            width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 10px;
+            background: var(--green); color: #fff; font-size: 40px; line-height: 72px;
+        }
+        .sid {
+            font-size: 26px; font-weight: 800; color: var(--green-dark); letter-spacing: 1px;
+            background: var(--green-soft); border-radius: 12px; padding: 12px; margin: 12px 0;
+            word-break: break-all;
+        }
+        .copy-btn {
+            background: #fff; color: var(--green-dark); border: 1.5px solid var(--green);
+            font-size: 15px; padding: 10px; margin-top: 0;
+        }
+
+        @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body translate="no">
+
+<div class="hero">
+    <div class="badge">🎓</div>
+    <h1>নতুন শিক্ষার্থী নিবন্ধন</h1>
+    <p>সঠিক তথ্য দিন। অনুমোদনের পর আপনি লগইন করতে পারবেন।</p>
+</div>
+
+<div class="wrap">
+<form id="regForm" novalidate onsubmit="return false;">
+
+    <!-- 1. Personal -->
+    <div class="card">
+        <h3 class="card-title"><span class="num">১</span> ব্যক্তিগত তথ্য</h3>
+        <div class="grid">
+            <div class="field full">
+                <label for="name">পুরো নাম <span class="req">*</span></label>
+                <input id="name" type="text" autocomplete="name" placeholder="আপনার পুরো নাম">
+                <div class="err" id="err-name"></div>
+            </div>
+
+            <div class="field">
+                <label for="dateOfBirth">জন্ম তারিখ <span class="req">*</span></label>
+                <input id="dateOfBirth" type="date">
+                <div class="err" id="err-dateOfBirth"></div>
+            </div>
+
+            <div class="field">
+                <label for="age">বয়স</label>
+                <input id="age" type="text" readonly placeholder="স্বয়ংক্রিয়">
+            </div>
+
+            <div class="field full">
+                <label for="gender">লিঙ্গ <span class="req">*</span></label>
+                <select id="gender">
+                    <option value="">নির্বাচন করুন</option>
+                    <option value="Male">পুরুষ</option>
+                    <option value="Female">নারী</option>
+                    <option value="Other">অন্যান্য</option>
+                </select>
+                <div class="err" id="err-gender"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Education -->
+    <div class="card">
+        <h3 class="card-title"><span class="num">২</span> শিক্ষা তথ্য</h3>
+        <div class="grid">
+            <div class="field full">
+                <label for="school">স্কুল / কলেজের নাম <span class="req">*</span></label>
+                <input id="school" type="text" placeholder="প্রতিষ্ঠানের নাম">
+                <div class="err" id="err-school"></div>
+            </div>
+
+            <div class="field">
+                <label for="studentClass">শ্রেণি <span class="req">*</span></label>
+                <input id="studentClass" type="text" placeholder="যেমন: ১০ম">
+                <div class="err" id="err-studentClass"></div>
+            </div>
+
+            <div class="field">
+                <label for="roll">রোল নম্বর <span class="req">*</span></label>
+                <input id="roll" type="text" inputmode="numeric" maxlength="6" placeholder="যেমন: 12">
+                <div class="err" id="err-roll"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Contact -->
+    <div class="card">
+        <h3 class="card-title"><span class="num">৩</span> যোগাযোগ</h3>
+        <div class="grid">
+            <div class="field full">
+                <label for="phone">ফোন নম্বর <span class="req">*</span></label>
+                <input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">
+                <div class="hint important">যদি আপনার নিজস্ব ফোন নম্বর না থাকে, তবে এখানে অবশ্যই অভিভাবকের নম্বর দিন।</div>
+                <div class="err" id="err-phone"></div>
+            </div>
+
+            <div class="field full">
+                <label for="parentPhone">অভিভাবকের ফোন নম্বর <span class="req">*</span></label>
+                <input id="parentPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">
+                <div class="err" id="err-parentPhone"></div>
+            </div>
+
+            <div class="field full">
+                <label for="whatsapp">হোয়াটসঅ্যাপ নম্বর <span class="req">*</span></label>
+                <input id="whatsapp" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">
+                <div class="hint">এটি উপরের ফোন বা অভিভাবকের নম্বরের সাথে মিলতে হবে।</div>
+                <div class="err" id="err-whatsapp"></div>
+            </div>
+
+            <div class="field full">
+                <label for="presentAddress">বর্তমান ঠিকানা <span class="req">*</span></label>
+                <textarea id="presentAddress" placeholder="গ্রাম/মহল্লা, থানা, জেলা"></textarea>
+                <div class="err" id="err-presentAddress"></div>
+            </div>
+
+            <div class="field full">
+                <label for="email">ইমেইল <span style="color:var(--muted);font-weight:400">(ঐচ্ছিক)</span></label>
+                <input id="email" type="email" autocomplete="email" placeholder="example@mail.com">
+                <div class="err" id="err-email"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Account -->
+    <div class="card">
+        <h3 class="card-title"><span class="num">৪</span> অ্যাকাউন্ট ও ছবি</h3>
+        <div class="grid">
+            <div class="field full">
+                <label for="pin">PIN / পাসওয়ার্ড <span class="req">*</span></label>
+                <input id="pin" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৮ অক্ষর">
+                <div class="meter"><div id="meterBar"></div></div>
+                <div id="meterText"></div>
+                <div class="err" id="err-pin"></div>
+            </div>
+
+            <div class="field full">
+                <label for="referralCode">রেফারেল কোড <span style="color:var(--muted);font-weight:400">(ঐচ্ছিক)</span></label>
+                <input id="referralCode" type="text" maxlength="20" placeholder="থাকলে লিখুন">
+                <div class="err" id="err-referralCode"></div>
+            </div>
+
+            <div class="field full">
+                <label>প্রোফাইল ছবি <span class="req">*</span></label>
+                <div class="photo-box">
+                    <input id="photo" type="file" accept="image/*">
+                    <div class="icon">📷</div>
+                    <div class="txt">ছবি বাছাই করুন</div>
+                    <div class="sub">JPG বা PNG, সর্বোচ্চ ৫ MB। স্বয়ংক্রিয়ভাবে ১০০ KB-তে ছোট হবে।</div>
+                </div>
+                <div class="err" id="err-photo"></div>
+                <div class="size-info" id="compressInfo">মূল ছবি: <b id="origSize"></b> → ছোট করা: <b id="compSize"></b></div>
+                <div id="previewWrap"><img id="previewImg" alt="ছবির প্রিভিউ"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="formMsg"></div>
+    <button id="submitBtn" class="submit-btn" type="button" onclick="submitForm()">নিবন্ধন সম্পন্ন করুন</button>
+</form>
+
+<a class="back" href="index.html">← লগইন পেজে ফিরে যান</a>
+</div>
+
+<div id="overlay"><div class="spinner"></div><div id="overlayText">অপেক্ষা করুন...</div></div>
+
+<div id="successModal">
+    <div class="modal-box">
+        <div class="check">✓</div>
+        <h3 style="color:var(--green-dark); margin:6px 0;">অভিনন্দন, <span id="sName"></span>!</h3>
+        <p style="color:var(--muted); margin:6px 0;">আপনার নিবন্ধন সফলভাবে জমা হয়েছে।</p>
+        <p style="margin:14px 0 0; font-weight:600;">আপনার স্টুডেন্ট আইডি</p>
+        <div class="sid" id="sId"></div>
+        <button class="copy-btn" type="button" onclick="copyId()">আইডি কপি করুন</button>
+        <p style="font-size:13px; color:var(--muted); margin-top:14px;">অ্যাডমিন অনুমোদন দিলে আপনি ফোন নম্বর ও PIN দিয়ে লগইন করতে পারবেন।</p>
+        <a class="back" href="index.html">লগইন পেজে যান</a>
+    </div>
+</div>
+
+<script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzdBbJNyuPXYqTPYwb5ysQwr-Mr8zAN9NTjd6gxfgq66_ED415lXcVzIKaXasC3a0fBvA/exec";
+    const MAX_ORIGINAL_BYTES = 5 * 1024 * 1024;
+    const MAX_COMPRESSED_BYTES = 100 * 1024;
+    const COMPRESS_TARGET_MB = MAX_COMPRESSED_BYTES / (1024 * 1024);
+    const PHONE_RE = /^01[3-9]\d{8}$/;
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const LOG = '[REG]';
+
+    let compressedBlob = null;
+    let studentIdValue = '';
+
+    const $ = id => document.getElementById(id);
+    const val = id => $(id).value.trim();
+
+    function log(msg, data) {
+        if (data !== undefined) console.log(LOG, msg, data);
+        else console.log(LOG, msg);
     }
-    else if (action == "getFreeClasses") {
-      result = { status: "success", data: getSheetData("FreeClasses") };
-    }
-    else if (action == "getPrivateClasses") {
-      result = { status: "success", data: getSheetData("PrivateClasses") };
-    }
-    else if (action == "getNotices") {
-      result = { status: "success", data: getSheetData("Notices") };
-    }
-    else {
-      result = { status: "error", message: "ভুল রিকোয়েস্ট" };
-    }
-  } catch (error) {
-    result = { status: "error", message: error.toString() };
-  }
+    function fmtKB(bytes) { return (bytes / 1024).toFixed(1) + ' KB'; }
 
-  return jsonOut(result);
-}
-
-// Only Approved (or old Active) students can log in
-function loginStudentResult(st) {
-  if (!st) return { status: "error", message: "ভুল ফোন নম্বর বা PIN" };
-
-  var s = String(st.Status || '');
-  if (s === "Blocked")  return { status: "error", message: "আপনার অ্যাকাউন্ট ব্লক করা আছে।" };
-  if (s === "Pending")  return { status: "error", message: "আপনার নিবন্ধন এখনো অনুমোদিত হয়নি। অনুমোদনের পর লগইন করুন।" };
-  if (s === "Rejected") return { status: "error", message: "দুঃখিত, আপনার নিবন্ধন অনুমোদন পায়নি।" };
-  if (s !== "Approved" && s !== "Active") {
-    return { status: "error", message: "অ্যাকাউন্ট সক্রিয় নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।" };
-  }
-  return { status: "success", role: "student", name: st.Name, courseType: st.CourseType };
-}
-
-// ================= POST (registration) =================
-function doPost(e) {
-  var result;
-  try {
-    var body = JSON.parse(e.postData.contents);
-    if (body.action === 'register') {
-      result = registerStudent(body);
-    } else {
-      result = { status: 'error', message: 'ভুল রিকোয়েস্ট' };
-    }
-  } catch (err) {
-    Logger.log('doPost error: ' + err);
-    result = { status: 'error', message: 'সার্ভার ত্রুটি। আবার চেষ্টা করুন।' };
-  }
-  return jsonOut(result);
-}
-
-function registerStudent(b) {
-  var d = {
-    name: String(b.name || '').trim(),
-    phone: String(b.phone || '').trim(),
-    parentPhone: String(b.parentPhone || '').trim(),
-    whatsapp: String(b.whatsapp || '').trim(),
-    pin: String(b.pin || '').trim(),
-    email: String(b.email || '').trim(),
-    school: String(b.school || '').trim(),
-    studentClass: String(b.studentClass || '').trim(),
-    roll: String(b.roll || '').trim(),
-    presentAddress: String(b.presentAddress || '').trim(),
-    dateOfBirth: String(b.dateOfBirth || '').trim(),
-    gender: String(b.gender || '').trim(),
-    referralCode: String(b.referralCode || '').trim().toUpperCase()
-  };
-
-  var problem = validateRegistration(d, b.photoBase64);
-  if (problem) return { status: 'error', message: problem };
-
-  // Age is always computed on the server, never trusted from the browser
-  var age = calcAge(d.dateOfBirth);
-
-  // Lock so two students never get the same StudentID
-  var lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(20000);
-  } catch (e) {
-    return { status: 'error', message: 'সার্ভার ব্যস্ত আছে, একটু পরে আবার চেষ্টা করুন।' };
-  }
-
-  try {
-    var students = getSheetData('Students');
-    var duplicate = students.some(function (s) { return String(s.Phone) === d.phone; });
-    if (duplicate) {
-      return { status: 'error', message: 'এই ফোন নম্বর দিয়ে আগেই নিবন্ধন করা হয়েছে।' };
+    function setErr(id, msg) {
+        const el = $('err-' + id);
+        const input = $(id);
+        if (el) { el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; }
+        if (input && input.tagName !== 'DIV') {
+            input.classList.toggle('invalid', !!msg);
+            input.classList.toggle('valid', !msg && !!input.value);
+        }
     }
 
-    var studentId = makeStudentId(students);
-    var regDate = Utilities.formatDate(new Date(), 'Asia/Dhaka', 'yyyy-MM-dd');
+    function showFormMsg(text) {
+        const b = $('formMsg');
+        b.textContent = text;
+        b.style.display = 'block';
+        b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function showOverlay(text) { $('overlayText').textContent = text; $('overlay').style.display = 'flex'; }
+    function hideOverlay() { $('overlay').style.display = 'none'; }
 
-    // Photo first: if it fails, no half-saved row is written
-    var photo;
-    try {
-      photo = uploadStudentPhoto(studentId, b.photoBase64, b.photoType);
-    } catch (err) {
-      Logger.log('Photo upload failed for ' + studentId + ': ' + err);
-      return { status: 'error', message: 'ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।' };
+    // ================= AGE =================
+    function calcAge(dobStr) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dobStr || '');
+        if (!m) return null;
+        const dob = new Date(+m[1], +m[2] - 1, +m[3]);
+        const now = new Date();
+        let age = now.getFullYear() - dob.getFullYear();
+        const md = now.getMonth() - dob.getMonth();
+        if (md < 0 || (md === 0 && now.getDate() < dob.getDate())) age--;
+        return age;
     }
 
-    try {
-      appendByHeaders('Students', {
-        StudentID: studentId,
-        Name: d.name,
-        Phone: d.phone,
-        ParentPhone: d.parentPhone,
-        WhatsApp: d.whatsapp,
-        PIN: d.pin,
-        Email: d.email,
-        PhotoURL: photo.url,
-        RegDate: regDate,
-        Status: 'Pending',
-        School: d.school,
-        Class: d.studentClass,
-        RollNo: d.roll,
-        PresentAddress: d.presentAddress,
-        DateOfBirth: d.dateOfBirth,
-        Age: age,
-        Gender: d.gender,
-        ReferralCode: d.referralCode
-      });
-    } catch (err) {
-      Logger.log('Sheet write failed, rolling back folder: ' + err);
-      rollbackFolder(photo.folderId);
-      return { status: 'error', message: 'তথ্য সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।' };
+    function updateAge() {
+        const a = calcAge(val('dateOfBirth'));
+        $('age').value = (a === null || a < 0) ? '' : a + ' বছর';
     }
 
-    Logger.log('Registered ' + studentId);
-    return { status: 'success', studentId: studentId };
-  } finally {
-    lock.releaseLock();
-  }
-}
+    // Date cannot be in the future
+    $('dateOfBirth').max = new Date().toISOString().split('T')[0];
 
-function validateRegistration(d, photoBase64) {
-  if (d.name.length < 3) return 'পুরো নাম লিখুন।';
-  if (!PHONE_RE.test(d.phone)) return 'সঠিক ফোন নম্বর দিন।';
-  if (!PHONE_RE.test(d.parentPhone)) return 'সঠিক অভিভাবকের নম্বর দিন।';
-  if (!PHONE_RE.test(d.whatsapp) || (d.whatsapp !== d.phone && d.whatsapp !== d.parentPhone)) {
-    return 'হোয়াটসঅ্যাপ নম্বরটি ফোন বা অভিভাবকের নম্বরের সাথে মিলতে হবে।';
-  }
-  if (d.pin.length < 8) return 'PIN কমপক্ষে ৮ অক্ষরের হতে হবে।';
-  if (d.email && !EMAIL_RE.test(d.email)) return 'সঠিক ইমেইল দিন।';
-  if (d.school.length < 2) return 'স্কুল/কলেজের নাম লিখুন।';
-  if (d.studentClass.length < 1) return 'শ্রেণি লিখুন।';
-  if (!/^\d{1,6}$/.test(d.roll)) return 'রোল নম্বর শুধু সংখ্যায় দিন।';
-  if (d.presentAddress.length < 10) return 'বর্তমান ঠিকানা বিস্তারিত লিখুন।';
-  var age = calcAge(d.dateOfBirth);
-  if (age === null || age < 3 || age > 60) return 'সঠিক জন্ম তারিখ দিন।';
-  if (['Male', 'Female', 'Other'].indexOf(d.gender) === -1) return 'লিঙ্গ নির্বাচন করুন।';
-  if (d.referralCode && !/^[A-Z0-9-]{3,20}$/.test(d.referralCode)) return 'রেফারেল কোডটি সঠিক নয়।';
-  if (!photoBase64) return 'প্রোফাইল ছবি দিন।';
-  return '';
-}
-
-// Returns age in whole years from a yyyy-mm-dd string, or null if invalid
-function calcAge(dobStr) {
-  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dobStr || '');
-  if (!m) return null;
-  var dob = new Date(+m[1], +m[2] - 1, +m[3]);
-  var now = new Date();
-  var age = now.getFullYear() - dob.getFullYear();
-  var monthDiff = now.getMonth() - dob.getMonth();
-  if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < dob.getDate())) age--;
-  return age;
-}
-
-// STD-YYYY-NNNN, counting up from the highest number already used this year
-function makeStudentId(students) {
-  var year = Utilities.formatDate(new Date(), 'Asia/Dhaka', 'yyyy');
-  var prefix = 'STD-' + year + '-';
-  var max = 0;
-  students.forEach(function (s) {
-    var id = String(s.StudentID || '');
-    if (id.indexOf(prefix) === 0) {
-      var n = parseInt(id.substring(prefix.length), 10);
-      if (!isNaN(n) && n > max) max = n;
-    }
-  });
-  return prefix + String(max + 1).padStart(4, '0');
-}
-
-// Creates <StudentID> subfolder inside the target folder and saves the compressed photo there.
-// Returns a viewable URL and the folder ID (used for rollback).
-function uploadStudentPhoto(studentId, base64, mimeType) {
-  if (!base64) throw new Error('No photo data');
-
-  var bytes = Utilities.base64Decode(base64);
-  if (bytes.length > MAX_PHOTO_BYTES) {
-    throw new Error('Photo is larger than 100 KB: ' + bytes.length);
-  }
-
-  var type = mimeType === 'image/png' ? 'image/png' : 'image/jpeg';
-  var ext = type === 'image/png' ? '.png' : '.jpg';
-
-  var parent = DriveApp.getFolderById(PHOTO_FOLDER_ID); // throws if no access
-  var folder = parent.createFolder(studentId);
-
-  try {
-    var blob = Utilities.newBlob(bytes, type, studentId + '_photo' + ext);
-    var file = folder.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    return {
-      folderId: folder.getId(),
-      url: 'https://drive.google.com/uc?export=view&id=' + file.getId()
+    // ================= VALIDATORS =================
+    const validators = {
+        name: () => val('name').length >= 3 ? '' : 'পুরো নাম লিখুন (কমপক্ষে ৩ অক্ষর)।',
+        dateOfBirth: () => {
+            const a = calcAge(val('dateOfBirth'));
+            if (a === null) return 'জন্ম তারিখ বাছাই করুন।';
+            return (a >= 3 && a <= 60) ? '' : 'সঠিক জন্ম তারিখ দিন।';
+        },
+        gender: () => $('gender').value ? '' : 'লিঙ্গ নির্বাচন করুন।',
+        school: () => val('school').length >= 2 ? '' : 'স্কুল/কলেজের নাম লিখুন।',
+        studentClass: () => val('studentClass') ? '' : 'শ্রেণি লিখুন।',
+        roll: () => /^\d{1,6}$/.test(val('roll')) ? '' : 'রোল নম্বর শুধু সংখ্যায় দিন।',
+        phone: () => PHONE_RE.test(val('phone')) ? '' : 'সঠিক ১১ সংখ্যার নম্বর দিন (01XXXXXXXXX)।',
+        parentPhone: () => PHONE_RE.test(val('parentPhone')) ? '' : 'অভিভাবকের সঠিক ১১ সংখ্যার নম্বর দিন।',
+        whatsapp: () => {
+            const w = val('whatsapp');
+            if (!PHONE_RE.test(w)) return 'সঠিক ১১ সংখ্যার নম্বর দিন।';
+            if (w !== val('phone') && w !== val('parentPhone')) return 'হোয়াটসঅ্যাপ নম্বরটি ফোন বা অভিভাবকের নম্বরের সাথে মিলতে হবে।';
+            return '';
+        },
+        presentAddress: () => val('presentAddress').length >= 10 ? '' : 'বিস্তারিত ঠিকানা লিখুন (কমপক্ষে ১০ অক্ষর)।',
+        email: () => {
+            const v = val('email');
+            if (!v) return '';
+            return EMAIL_RE.test(v) ? '' : 'সঠিক ইমেইল লিখুন।';
+        },
+        pin: () => $('pin').value.length >= 8 ? '' : 'PIN কমপক্ষে ৮ অক্ষরের হতে হবে।',
+        referralCode: () => {
+            const v = val('referralCode');
+            if (!v) return '';
+            return /^[A-Za-z0-9-]{3,20}$/.test(v) ? '' : 'রেফারেল কোড ৩-২০ অক্ষরের হতে হবে।';
+        },
+        photo: () => compressedBlob ? '' : 'ছবি বাছাই করুন।'
     };
-  } catch (err) {
-    rollbackFolder(folder.getId());
-    throw err;
-  }
-}
 
-function rollbackFolder(folderId) {
-  try {
-    DriveApp.getFolderById(folderId).setTrashed(true);
-  } catch (e) {
-    Logger.log('Rollback failed for folder ' + folderId + ': ' + e);
-  }
-}
+    // Real-time validation
+    Object.keys(validators).forEach(id => {
+        if (id === 'photo') return;
+        const el = $(id);
+        if (!el) return;
+        const handler = () => {
+            if (id === 'dateOfBirth') updateAge();
+            setErr(id, validators[id]());
+            if (id === 'phone' || id === 'parentPhone') {
+                setErr('whatsapp', val('whatsapp') ? validators.whatsapp() : '');
+            }
+            if (id === 'pin') updateStrength();
+        };
+        el.addEventListener('input', handler);
+        el.addEventListener('change', handler);
+    });
 
-// Writes a row by matching header names, so column order does not matter.
-// Phone-like and date columns are forced to plain text so they are stored exactly as typed.
-function appendByHeaders(sheetName, obj) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
-  if (!sheet) throw new Error('Sheet not found: ' + sheetName);
+    // Referral code always uppercase
+    $('referralCode').addEventListener('input', e => {
+        const pos = e.target.selectionStart;
+        e.target.value = e.target.value.toUpperCase();
+        e.target.setSelectionRange(pos, pos);
+    });
 
-  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
-  var row = headers.map(function (h) { return obj[h] !== undefined ? obj[h] : ''; });
-  var newRow = sheet.getLastRow() + 1;
+    // Roll: digits only
+    $('roll').addEventListener('input', e => {
+        e.target.value = e.target.value.replace(/\D/g, '');
+    });
 
-  var textCols = ['Phone', 'ParentPhone', 'WhatsApp', 'PIN', 'DateOfBirth'];
-  headers.forEach(function (h, i) {
-    if (textCols.indexOf(h) !== -1) sheet.getRange(newRow, i + 1).setNumberFormat('@');
-  });
+    // ================= PIN STRENGTH =================
+    function updateStrength() {
+        const p = $('pin').value;
+        let s = 0;
+        if (p.length >= 8) s++;
+        if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++;
+        if (/\d/.test(p)) s++;
+        if (/[^A-Za-z0-9]/.test(p)) s++;
+        if (p.length >= 12) s++;
 
-  sheet.getRange(newRow, 1, 1, row.length).setValues([row]);
-}
-
-// ================= HELPERS =================
-function getSheetData(sheetName) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
-  if (!sheet) throw new Error('Sheet পাওয়া যায়নি: ' + sheetName);
-
-  var data = sheet.getDataRange().getValues();
-  var headers = data[0];
-  var result = [];
-
-  for (var i = 1; i < data.length; i++) {
-    var row = {};
-    for (var j = 0; j < headers.length; j++) {
-      row[headers[j]] = data[i][j];
+        const levels = [
+            { t: '', c: '#eee', w: 0 },
+            { t: 'খুব দুর্বল', c: '#dc2626', w: 20 },
+            { t: 'দুর্বল', c: '#ea580c', w: 40 },
+            { t: 'মাঝারি', c: '#eab308', w: 60 },
+            { t: 'ভালো', c: '#84cc16', w: 80 },
+            { t: 'খুব শক্তিশালী', c: '#25D366', w: 100 }
+        ];
+        const L = p.length === 0 ? levels[0] : levels[Math.max(1, s)];
+        $('meterBar').style.width = L.w + '%';
+        $('meterBar').style.background = L.c;
+        $('meterText').textContent = p ? L.t : '';
     }
-    result.push(row);
-  }
-  return result;
-}
 
-function jsonOut(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+    // ================= PHOTO: COMPRESS IN BROWSER =================
+    $('photo').addEventListener('change', onPhotoChange);
 
-// ================= TEST (run once manually) =================
-// Select testDrive from the dropdown and press Run. Do NOT run doGet directly.
-function testDrive() {
-  var png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-  var p = uploadStudentPhoto('TEST_DELETE_ME', png, 'image/png');
-  Logger.log('OK, photo URL: ' + p.url);
-  rollbackFolder(p.folderId);
-  Logger.log('Test folder moved to trash');
-}
+    async function onPhotoChange(ev) {
+        const file = ev.target.files[0];
+        compressedBlob = null;
+        $('compressInfo').style.display = 'none';
+        $('previewWrap').style.display = 'none';
+        setErr('photo', '');
+
+        if (!file) { setErr('photo', 'ছবি বাছাই করুন।'); return; }
+        log('photo selected', { type: file.type, originalBytes: file.size });
+
+        if (!file.type.startsWith('image/')) {
+            setErr('photo', 'শুধু ছবির ফাইল দিন (JPG বা PNG)।');
+            return;
+        }
+        if (file.size > MAX_ORIGINAL_BYTES) {
+            setErr('photo', 'ছবিটি ৫ MB-এর বেশি। ছোট ছবি দিন।');
+            return;
+        }
+        if (typeof imageCompression !== 'function') {
+            setErr('photo', 'ছবি ছোট করার সুবিধা লোড হয়নি। ইন্টারনেট চেক করে পেজ রিফ্রেশ দিন।');
+            log('browser-image-compression NOT loaded');
+            return;
+        }
+
+        showOverlay('ছবি ছোট করা হচ্ছে...');
+        try {
+            const out = await imageCompression(file, {
+                maxSizeMB: COMPRESS_TARGET_MB,
+                useWebWorker: true,
+                fileType: 'image/jpeg',
+                initialQuality: 0.9,
+                maxIteration: 20
+            });
+            log('compressed', { originalBytes: file.size, compressedBytes: out.size });
+
+            if (out.size > MAX_COMPRESSED_BYTES) {
+                throw new Error('ছবিটি ১০০ KB-এর মধ্যে আনা যায়নি। অন্য ছবি দিন।');
+            }
+
+            compressedBlob = out;
+            $('origSize').textContent = fmtKB(file.size);
+            $('compSize').textContent = fmtKB(out.size);
+            $('compressInfo').style.display = 'block';
+            $('previewImg').src = URL.createObjectURL(out);
+            $('previewWrap').style.display = 'block';
+            setErr('photo', '');
+        } catch (err) {
+            log('compression FAILED', err && err.message);
+            setErr('photo', (err && err.message) || 'ছবি প্রক্রিয়া করা যায়নি।');
+        } finally {
+            hideOverlay();
+        }
+    }
+
+    // ================= SUBMIT =================
+    function validateAll() {
+        let firstBad = null;
+        Object.keys(validators).forEach(id => {
+            const msg = validators[id]();
+            setErr(id, msg);
+            if (msg && !firstBad) firstBad = id;
+        });
+        if (firstBad && firstBad !== 'photo') $(firstBad).focus();
+        return !firstBad;
+    }
+
+    function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result).split(',')[1]);
+            r.onerror = reject;
+            r.readAsDataURL(blob);
+        });
+    }
+
+    async function submitForm() {
+        $('formMsg').style.display = 'none';
+        if (!validateAll()) {
+            showFormMsg('সব তথ্য সঠিকভাবে দিন। লাল চিহ্নিত ঘরগুলো দেখুন।');
+            return;
+        }
+
+        $('submitBtn').disabled = true;
+        showOverlay('তথ্য জমা দেওয়া হচ্ছে...');
+
+        try {
+            const photoBase64 = await blobToBase64(compressedBlob);
+            const payload = {
+                action: 'register',
+                name: val('name'),
+                dateOfBirth: val('dateOfBirth'),
+                gender: $('gender').value,
+                school: val('school'),
+                studentClass: val('studentClass'),
+                roll: val('roll'),
+                phone: val('phone'),
+                parentPhone: val('parentPhone'),
+                whatsapp: val('whatsapp'),
+                presentAddress: val('presentAddress'),
+                email: val('email'),
+                pin: $('pin').value.trim(),
+                referralCode: val('referralCode').toUpperCase(),
+                photoBase64: photoBase64,
+                photoType: 'image/jpeg'
+            };
+            log('submitting', { photoBytes: compressedBlob.size });
+
+            // text/plain = simple request, so no CORS preflight (Apps Script cannot answer preflights)
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            log('response', data);
+
+            if (data.status === 'success') {
+                showSuccess(data.studentId, payload.name);
+            } else {
+                showFormMsg(data.message || 'কিছু একটা ভুল হয়েছে।');
+            }
+        } catch (err) {
+            log('submit error', err && err.message);
+            showFormMsg('নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।');
+        } finally {
+            hideOverlay();
+            $('submitBtn').disabled = false;
+        }
+    }
+
+    function showSuccess(studentId, name) {
+        studentIdValue = studentId;
+        $('regForm').style.display = 'none';
+        $('sName').textContent = name;
+        $('sId').textContent = studentId;
+        $('successModal').style.display = 'flex';
+        window.scrollTo(0, 0);
+    }
+
+    async function copyId() {
+        try {
+            await navigator.clipboard.writeText(studentIdValue);
+            alert('আইডি কপি হয়েছে: ' + studentIdValue);
+        } catch (e) {
+            log('clipboard failed', e && e.message);
+            alert('আইডি: ' + studentIdValue);
+        }
+    }
+
+    log('page ready', { compressionLoaded: typeof imageCompression === 'function' });
+</script>
+</body>
+</html>
