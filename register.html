@@ -8,119 +8,350 @@
     <meta name="theme-color" content="#25D366">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
+
+    <!-- Client-side image compression (runs in the browser, never on the server) -->
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+
     <style>
         * { box-sizing: border-box; }
         body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f0f2f5; color: #333; }
-        .container { max-width: 480px; margin: 0 auto; background: #fff; min-height: 100vh; padding: 30px 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
-        h2 { color: #128C7E; text-align: center; margin-top: 0; }
-        label { display: block; margin-top: 12px; font-size: 14px; font-weight: bold; color: #555; }
-        input, select { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
-        button { width: 100%; padding: 14px; margin-top: 20px; background: #25D366; color: #fff; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; }
-        button:disabled { opacity: 0.7; }
+        .container { max-width: 480px; margin: 0 auto; background: #fff; min-height: 100vh; padding: 24px 20px 40px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h2 { color: #128C7E; text-align: center; margin: 0 0 16px; }
+        .field { margin-bottom: 14px; }
+        label { display: block; font-weight: bold; font-size: 14px; color: #555; margin-bottom: 4px; }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; background: #fff; }
+        input.invalid { border-color: #c62828; }
+        input.valid { border-color: #25D366; }
         .hint { font-size: 12px; color: #888; margin-top: 4px; }
-        .msg { padding: 12px; border-radius: 8px; margin-top: 15px; font-size: 15px; display: none; line-height: 1.6; }
-        .msg.error { background: #fdecea; color: #c62828; }
-        .msg.success { background: #e8f8ee; color: #1b5e20; }
-        .id-box { font-size: 22px; font-weight: bold; color: #128C7E; text-align: center; margin: 10px 0; letter-spacing: 1px; }
-        .back { display: block; text-align: center; margin-top: 20px; color: #128C7E; font-weight: bold; text-decoration: none; }
+        .hint.important { background: #fff4e5; color: #8a4b00; border-left: 4px solid #ff9800; padding: 8px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+        .err { color: #c62828; font-size: 13px; margin-top: 4px; display: none; }
+        .meter { height: 6px; background: #eee; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+        #meterBar { height: 100%; width: 0; transition: 0.3s; }
+        #meterText { font-size: 12px; margin-top: 4px; color: #888; min-height: 16px; }
+        .info { font-size: 13px; background: #e8f8ee; color: #1b5e20; padding: 8px 10px; border-radius: 6px; margin-top: 8px; display: none; }
+        #previewWrap { text-align: center; margin-top: 10px; display: none; }
+        #previewImg { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; border: 3px solid #25D366; }
+        button { width: 100%; padding: 14px; margin-top: 12px; background: #25D366; color: #fff; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; }
+        button:disabled { opacity: 0.6; }
+        #formMsg { background: #fdecea; color: #c62828; padding: 12px; border-radius: 8px; margin-top: 14px; font-size: 15px; display: none; }
+        .back { display: block; text-align: center; margin-top: 18px; color: #128C7E; font-weight: bold; text-decoration: none; }
+        #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; align-items: center; justify-content: center; flex-direction: column; color: #fff; font-weight: bold; }
+        .spinner { width: 44px; height: 44px; border: 5px solid rgba(255,255,255,0.3); border-top-color: #25D366; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 12px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #successModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-box { background: #fff; border-radius: 14px; padding: 24px; max-width: 380px; width: 100%; text-align: center; }
+        .sid { font-size: 26px; font-weight: bold; color: #128C7E; letter-spacing: 1px; margin: 12px 0; word-break: break-all; }
     </style>
 </head>
 <body translate="no">
 <div class="container">
     <h2>📝 নতুন নিবন্ধন</h2>
 
-    <form id="regForm" onsubmit="return false;">
-        <label>পুরো নাম</label>
-        <input type="text" id="name" placeholder="আপনার নাম লিখুন" required>
+    <form id="regForm" novalidate onsubmit="return false;">
 
-        <label>ফোন নম্বর</label>
-        <input type="tel" id="phone" placeholder="01XXXXXXXXX" maxlength="11" required>
-        <div class="hint">এই নম্বর দিয়ে পরে লগইন করতে হবে</div>
+        <div class="field">
+            <label for="name">পুরো নাম *</label>
+            <input id="name" type="text" autocomplete="name" placeholder="আপনার পুরো নাম">
+            <div class="err" id="err-name"></div>
+        </div>
 
-        <label>কোর্সের ধরন</label>
-        <select id="courseType">
-            <option value="Free">Free (ফ্রি কোর্স)</option>
-            <option value="Private">Private (প্রাইভেট কোর্স)</option>
-        </select>
+        <div class="field">
+            <label for="phone">ফোন নম্বর *</label>
+            <input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">
+            <div class="hint important">যদি আপনার নিজস্ব ফোন নম্বর না থাকে, তবে এখানে অবশ্যই অভিভাবকের নম্বর দিন।</div>
+            <div class="err" id="err-phone"></div>
+        </div>
 
-        <label>পাসওয়ার্ড (PIN) তৈরি করুন</label>
-        <input type="password" id="password" placeholder="কমপক্ষে ৪ অক্ষর" minlength="4" required>
-        <div class="hint">এই পাসওয়ার্ড দিয়ে লগইন করবেন। কাউকে জানাবেন না।</div>
+        <div class="field">
+            <label for="parentPhone">অভিভাবকের ফোন নম্বর *</label>
+            <input id="parentPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">
+            <div class="err" id="err-parentPhone"></div>
+        </div>
 
-        <button id="submitBtn" onclick="submitRegister()">নিবন্ধন করুন</button>
+        <div class="field">
+            <label for="whatsapp">হোয়াটসঅ্যাপ নম্বর *</label>
+            <input id="whatsapp" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">
+            <div class="hint">এটি উপরের ফোন বা অভিভাবকের নম্বরের সাথে মিলতে হবে।</div>
+            <div class="err" id="err-whatsapp"></div>
+        </div>
+
+        <div class="field">
+            <label for="pin">PIN / পাসওয়ার্ড *</label>
+            <input id="pin" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৮ অক্ষর">
+            <div class="meter"><div id="meterBar"></div></div>
+            <div id="meterText"></div>
+            <div class="err" id="err-pin"></div>
+        </div>
+
+        <div class="field">
+            <label for="email">ইমেইল (ঐচ্ছিক)</label>
+            <input id="email" type="email" autocomplete="email" placeholder="example@mail.com">
+            <div class="err" id="err-email"></div>
+        </div>
+
+        <div class="field">
+            <label for="photo">প্রোফাইল ছবি *</label>
+            <input id="photo" type="file" accept="image/*">
+            <div class="hint">ছবি স্বয়ংক্রিয়ভাবে ১০০ KB-এর মধ্যে ছোট করা হবে। সর্বোচ্চ মূল আকার ৫ MB।</div>
+            <div class="err" id="err-photo"></div>
+            <div class="info" id="compressInfo">মূল ছবি: <b id="origSize"></b> → ছোট করা ছবি: <b id="compSize"></b></div>
+            <div id="previewWrap"><img id="previewImg" alt="ছবির প্রিভিউ"></div>
+        </div>
+
+        <div id="formMsg"></div>
+        <button id="submitBtn" type="button" onclick="submitForm()">নিবন্ধন করুন</button>
     </form>
-
-    <div id="msgBox" class="msg"></div>
 
     <a class="back" href="index.html">← লগইন পেজে ফিরে যান</a>
 </div>
 
+<div id="overlay"><div class="spinner"></div><div id="overlayText">অপেক্ষা করুন...</div></div>
+
+<div id="successModal">
+    <div class="modal-box">
+        <div style="font-size:48px">🎉</div>
+        <h3 style="color:#128C7E; margin:8px 0;">অভিনন্দন, <span id="sName"></span>!</h3>
+        <p>আপনার নিবন্ধন সফলভাবে জমা হয়েছে।</p>
+        <p style="margin-bottom:0;">আপনার স্টুডেন্ট আইডি:</p>
+        <div class="sid" id="sId"></div>
+        <p style="font-size:14px; color:#666;">আইডিটি সংরক্ষণ করুন। অ্যাডমিন অনুমোদন দিলে আপনি ফোন নম্বর ও PIN দিয়ে লগইন করতে পারবেন।</p>
+        <a class="back" href="index.html">লগইন পেজে যান</a>
+    </div>
+</div>
+
 <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzdBbJNyuPXYqTPYwb5ysQwr-Mr8zAN9NTjd6gxfgq66_ED415lXcVzIKaXasC3a0fBvA/exec";
+    const MAX_ORIGINAL_BYTES = 5 * 1024 * 1024;
+    const MAX_COMPRESSED_BYTES = 100 * 1024;
+    // 100 KB expressed in MB, because browser-image-compression works in MB (1 MB = 1024 * 1024 bytes)
+    const COMPRESS_TARGET_MB = MAX_COMPRESSED_BYTES / (1024 * 1024);
+    const PHONE_RE = /^01[3-9]\d{8}$/;
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const LOG = '[REG]';
 
-    function showMsg(text, type) {
-        const box = document.getElementById('msgBox');
-        box.className = 'msg ' + type;
-        box.innerHTML = text;
-        box.style.display = 'block';
+    let compressedBlob = null;
+
+    const $ = id => document.getElementById(id);
+    const val = id => $(id).value.trim();
+
+    function log(msg, data) {
+        if (data !== undefined) console.log(LOG, msg, data);
+        else console.log(LOG, msg);
     }
 
-    async function submitRegister() {
-        const name = document.getElementById('name').value.trim();
-        const phone = document.getElementById('phone').value.trim();
-        const courseType = document.getElementById('courseType').value;
-        const password = document.getElementById('password').value.trim();
-        const btn = document.getElementById('submitBtn');
+    function fmtKB(bytes) { return (bytes / 1024).toFixed(1) + ' KB'; }
 
-        if (!name || !phone || !password) {
-            showMsg('সব তথ্য দিন।', 'error');
+    function setErr(id, msg) {
+        const el = $('err-' + id);
+        const input = $(id);
+        if (el) { el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; }
+        if (input) {
+            input.classList.toggle('invalid', !!msg);
+            input.classList.toggle('valid', !msg && !!input.value);
+        }
+    }
+
+    function showFormMsg(text) {
+        const b = $('formMsg');
+        b.textContent = text;
+        b.style.display = 'block';
+        b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function showOverlay(text) { $('overlayText').textContent = text; $('overlay').style.display = 'flex'; }
+    function hideOverlay() { $('overlay').style.display = 'none'; }
+
+    // ================= VALIDATORS =================
+    const validators = {
+        name: () => val('name').length >= 3 ? '' : 'পুরো নাম লিখুন (কমপক্ষে ৩ অক্ষর)।',
+        phone: () => PHONE_RE.test(val('phone')) ? '' : 'সঠিক ১১ সংখ্যার নম্বর দিন (01XXXXXXXXX)।',
+        parentPhone: () => PHONE_RE.test(val('parentPhone')) ? '' : 'অভিভাবকের সঠিক ১১ সংখ্যার নম্বর দিন।',
+        whatsapp: () => {
+            const w = val('whatsapp');
+            if (!PHONE_RE.test(w)) return 'সঠিক ১১ সংখ্যার নম্বর দিন।';
+            if (w !== val('phone') && w !== val('parentPhone')) return 'হোয়াটসঅ্যাপ নম্বরটি ফোন বা অভিভাবকের নম্বরের সাথে মিলতে হবে।';
+            return '';
+        },
+        pin: () => $('pin').value.length >= 8 ? '' : 'PIN কমপক্ষে ৮ অক্ষরের হতে হবে।',
+        email: () => {
+            const v = val('email');
+            if (!v) return '';
+            return EMAIL_RE.test(v) ? '' : 'সঠিক ইমেইল লিখুন।';
+        },
+        photo: () => compressedBlob ? '' : 'ছবি বাছাই করুন।'
+    };
+
+    // Real-time validation
+    ['name', 'phone', 'parentPhone', 'whatsapp', 'pin', 'email'].forEach(id => {
+        $(id).addEventListener('input', () => {
+            setErr(id, validators[id]());
+            if (id === 'phone' || id === 'parentPhone') {
+                setErr('whatsapp', val('whatsapp') ? validators.whatsapp() : '');
+            }
+            if (id === 'pin') updateStrength();
+        });
+    });
+
+    // ================= PIN STRENGTH METER =================
+    function updateStrength() {
+        const p = $('pin').value;
+        let s = 0;
+        if (p.length >= 8) s++;
+        if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++;
+        if (/\d/.test(p)) s++;
+        if (/[^A-Za-z0-9]/.test(p)) s++;
+        if (p.length >= 12) s++;
+
+        const levels = [
+            { t: '', c: '#eee', w: 0 },
+            { t: 'খুব দুর্বল', c: '#c62828', w: 20 },
+            { t: 'দুর্বল', c: '#e65100', w: 40 },
+            { t: 'মাঝারি', c: '#f9a825', w: 60 },
+            { t: 'ভালো', c: '#7cb342', w: 80 },
+            { t: 'খুব শক্তিশালী', c: '#25D366', w: 100 }
+        ];
+        const L = p.length === 0 ? levels[0] : levels[Math.max(1, s)];
+        $('meterBar').style.width = L.w + '%';
+        $('meterBar').style.background = L.c;
+        $('meterText').textContent = p ? L.t : '';
+    }
+
+    // ================= PHOTO: COMPRESS IN BROWSER =================
+    $('photo').addEventListener('change', onPhotoChange);
+
+    async function onPhotoChange(ev) {
+        const file = ev.target.files[0];
+        compressedBlob = null;
+        $('compressInfo').style.display = 'none';
+        $('previewWrap').style.display = 'none';
+        setErr('photo', '');
+
+        if (!file) { setErr('photo', 'ছবি বাছাই করুন।'); return; }
+        log('photo selected', { type: file.type, originalBytes: file.size });
+
+        if (!file.type.startsWith('image/')) {
+            setErr('photo', 'শুধু ছবির ফাইল দিন (JPG বা PNG)।');
             return;
         }
-        if (!/^01[0-9]{9}$/.test(phone)) {
-            showMsg('সঠিক ফোন নম্বর দিন (01XXXXXXXXX)।', 'error');
+        if (file.size > MAX_ORIGINAL_BYTES) {
+            setErr('photo', 'ছবিটি ৫ MB-এর বেশি। ছোট ছবি দিন।');
             return;
         }
-        if (password.length < 4) {
-            showMsg('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।', 'error');
+        if (typeof imageCompression !== 'function') {
+            setErr('photo', 'ছবি ছোট করার সুবিধা লোড হয়নি। ইন্টারনেট চেক করে পেজ রিফ্রেশ দিন।');
+            log('browser-image-compression NOT loaded');
             return;
         }
 
-        btn.disabled = true;
-        btn.textContent = 'অপেক্ষা করুন...';
-        console.log('[REG] submitting registration');
+        showOverlay('ছবি ছোট করা হচ্ছে...');
+        try {
+            // maxSizeMB is the hard target. No maxWidthOrHeight is set, so resolution is kept
+            // and the library only scales down if quality reduction alone cannot reach 100 KB.
+            const out = await imageCompression(file, {
+                maxSizeMB: COMPRESS_TARGET_MB,
+                useWebWorker: true,
+                fileType: 'image/jpeg',
+                initialQuality: 0.9,
+                maxIteration: 20
+            });
+            log('compressed', { originalBytes: file.size, compressedBytes: out.size });
+
+            if (out.size > MAX_COMPRESSED_BYTES) {
+                throw new Error('ছবিটি ১০০ KB-এর মধ্যে আনা যায়নি। অন্য ছবি দিন।');
+            }
+
+            compressedBlob = out;
+            $('origSize').textContent = fmtKB(file.size);
+            $('compSize').textContent = fmtKB(out.size);
+            $('compressInfo').style.display = 'block';
+            $('previewImg').src = URL.createObjectURL(out);
+            $('previewWrap').style.display = 'block';
+            setErr('photo', '');
+        } catch (err) {
+            log('compression FAILED', err && err.message);
+            setErr('photo', (err && err.message) || 'ছবি প্রক্রিয়া করা যায়নি।');
+        } finally {
+            hideOverlay();
+        }
+    }
+
+    // ================= SUBMIT =================
+    function validateAll() {
+        let firstBad = null;
+        Object.keys(validators).forEach(id => {
+            const msg = validators[id]();
+            setErr(id, msg);
+            if (msg && !firstBad) firstBad = id;
+        });
+        if (firstBad) $(firstBad).focus();
+        return !firstBad;
+    }
+
+    function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result).split(',')[1]);
+            r.onerror = reject;
+            r.readAsDataURL(blob);
+        });
+    }
+
+    async function submitForm() {
+        $('formMsg').style.display = 'none';
+        if (!validateAll()) {
+            showFormMsg('সব তথ্য সঠিকভাবে দিন। লাল চিহ্নিত ঘরগুলো দেখুন।');
+            return;
+        }
+
+        $('submitBtn').disabled = true;
+        showOverlay('তথ্য জমা দেওয়া হচ্ছে...');
 
         try {
-            // text/plain avoids a CORS preflight, which Apps Script cannot answer
+            const photoBase64 = await blobToBase64(compressedBlob);
+            const payload = {
+                action: 'register',
+                name: val('name'),
+                phone: val('phone'),
+                parentPhone: val('parentPhone'),
+                whatsapp: val('whatsapp'),
+                pin: $('pin').value.trim(),
+                email: val('email'),
+                photoBase64: photoBase64,
+                photoType: 'image/jpeg'
+            };
+            log('submitting', { photoBytes: compressedBlob.size });
+
+            // text/plain = simple request, so no CORS preflight (Apps Script cannot answer preflights)
             const res = await fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'register', name, phone, courseType, password })
+                body: JSON.stringify(payload)
             });
             const data = await res.json();
-            console.log('[REG] response', data);
+            log('response', data);
 
             if (data.status === 'success') {
-                document.getElementById('regForm').style.display = 'none';
-                showMsg(
-                    '🎉 <b>অভিনন্দন, ' + name + '!</b><br>' +
-                    'আপনার নিবন্ধন সফলভাবে জমা হয়েছে।<br><br>' +
-                    'আপনার আইডি:' +
-                    '<div class="id-box">' + data.studentId + '</div>' +
-                    'আইডিটি সংরক্ষণ করে রাখুন। অ্যাডমিন অনুমোদন দিলে আপনি ফোন নম্বর ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।',
-                    'success'
-                );
+                showSuccess(data.studentId, payload.name);
             } else {
-                showMsg(data.message || 'কিছু একটা ভুল হয়েছে।', 'error');
-                btn.disabled = false;
-                btn.textContent = 'নিবন্ধন করুন';
+                showFormMsg(data.message || 'কিছু একটা ভুল হয়েছে।');
             }
         } catch (err) {
-            console.log('[REG] network error', err);
-            showMsg('নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।', 'error');
-            btn.disabled = false;
-            btn.textContent = 'নিবন্ধন করুন';
+            log('submit error', err && err.message);
+            showFormMsg('নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।');
+        } finally {
+            hideOverlay();
+            $('submitBtn').disabled = false;
         }
     }
+
+    function showSuccess(studentId, name) {
+        $('regForm').style.display = 'none';
+        $('sName').textContent = name;
+        $('sId').textContent = studentId;
+        $('successModal').style.display = 'flex';
+    }
+
+    log('page ready', { compressionLoaded: typeof imageCompression === 'function' });
 </script>
 </body>
 </html>
