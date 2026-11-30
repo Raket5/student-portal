@@ -1,13 +1,14 @@
 // ===== Student Portal Service Worker =====
 // Bump CACHE_VERSION whenever you change index.html, manifest.json or icons.
 // This forces phones to drop the old cache and fetch the new files.
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = 'student-portal-' + CACHE_VERSION;
 
 // Files that make up the app shell (cached at install time)
 const APP_SHELL = [
   './',
   './index.html',
+  './register.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
