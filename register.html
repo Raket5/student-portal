@@ -110,18 +110,13 @@
         #meterText { font-size: 12px; margin-top: 6px; color: var(--muted); min-height: 16px; }
 
         /* Photo */
-        .photo-box {
-            border: 2px dashed #cfd8e3; border-radius: 16px; padding: 18px;
-            text-align: center; background: #fbfcfd; cursor: pointer; position: relative;
-            transition: border-color .2s, background .2s;
+        .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+        .photo-btn {
+            width: 100%; margin: 0; padding: 12px 8px; border: none; border-radius: 12px;
+            background: linear-gradient(135deg, var(--green), var(--green-dark));
+            color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
         }
-        .photo-box:hover { border-color: var(--green); background: var(--green-soft); }
-        .photo-box input[type=file] {
-            position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
-        }
-        .photo-box .icon { font-size: 30px; }
-        .photo-box .txt { font-size: 14px; font-weight: 600; color: var(--green-dark); margin-top: 4px; }
-        .photo-box .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .photo-btn.alt { background: #fff; color: var(--green-dark); border: 1.5px solid var(--green); }
         #previewWrap { display: none; text-align: center; margin-top: 14px; }
         #previewImg {
             width: 120px; height: 120px; object-fit: cover; border-radius: 50%;
@@ -132,6 +127,18 @@
             color: #1b5e20; padding: 10px 12px; border-radius: 10px; text-align: center;
         }
         .size-info b { color: var(--green-dark); }
+
+        /* Notice + consent */
+        .notice {
+            background: #fff7ed; border-left: 4px solid #f97316; border-radius: 12px;
+            padding: 14px; margin-bottom: 14px; font-size: 14px; line-height: 1.7; color: #7c2d12;
+        }
+        .notice b { display: block; margin-bottom: 6px; font-size: 15px; }
+        .agree {
+            display: flex; gap: 10px; align-items: flex-start; font-size: 14px;
+            line-height: 1.6; margin: 0 0 14px; cursor: pointer; color: var(--ink); font-weight: 600;
+        }
+        .agree input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; }
 
         /* Submit */
         #formMsg {
@@ -331,18 +338,32 @@
 
             <div class="field full">
                 <label>প্রোফাইল ছবি <span class="req">*</span></label>
-                <div class="photo-box">
-                    <input id="photo" type="file" accept="image/*">
-                    <div class="icon">📷</div>
-                    <div class="txt">ছবি বাছাই করুন</div>
-                    <div class="sub">JPG বা PNG, সর্বোচ্চ ৫ MB। স্বয়ংক্রিয়ভাবে ১০০ KB-তে ছোট হবে।</div>
+
+                <div class="photo-actions">
+                    <button type="button" class="photo-btn" onclick="$('photoCam').click()">📸 ক্যামেরা দিয়ে তুলুন</button>
+                    <button type="button" class="photo-btn alt" onclick="$('photo').click()">🖼️ গ্যালারি থেকে আপলোড</button>
                 </div>
+                <input id="photoCam" type="file" accept="image/*" capture="user" hidden>
+                <input id="photo" type="file" accept="image/*" hidden>
+
+                <div class="hint">ছবি স্বয়ংক্রিয়ভাবে ১০০ KB-তে ছোট হবে। সর্বোচ্চ মূল আকার ৫ MB। মুখ স্পষ্ট দেখা যায় এমন ছবি দিন।</div>
                 <div class="err" id="err-photo"></div>
                 <div class="size-info" id="compressInfo">মূল ছবি: <b id="origSize"></b> → ছোট করা: <b id="compSize"></b></div>
                 <div id="previewWrap"><img id="previewImg" alt="ছবির প্রিভিউ"></div>
             </div>
         </div>
     </div>
+
+    <div class="notice">
+        <b>⚠️ গুরুত্বপূর্ণ নির্দেশনা</b>
+        সব তথ্য সঠিক ও সত্য দিন। ছবি অবশ্যই আপনার নিজের হতে হবে।
+        ভুল, অসম্পূর্ণ বা ভুয়া তথ্য থাকলে অ্যাকাউন্ট অনুমোদন দেওয়া হবে না।
+    </div>
+
+    <label class="agree">
+        <input type="checkbox" id="agree">
+        <span>আমি নিশ্চিত করছি যে আমার দেওয়া সব তথ্য সঠিক।</span>
+    </label>
 
     <div id="formMsg"></div>
     <button id="submitBtn" class="submit-btn" type="button" onclick="submitForm()">নিবন্ধন সম্পন্ন করুন</button>
@@ -525,9 +546,12 @@
 
     // ================= PHOTO: COMPRESS IN BROWSER =================
     $('photo').addEventListener('change', onPhotoChange);
+    $('photoCam').addEventListener('change', onPhotoChange);
 
     async function onPhotoChange(ev) {
         const file = ev.target.files[0];
+        // Clear the other input so picking the same file again still fires change
+        ev.target.value = '';
         compressedBlob = null;
         $('compressInfo').style.display = 'none';
         $('previewWrap').style.display = 'none';
@@ -603,6 +627,12 @@
 
     async function submitForm() {
         $('formMsg').style.display = 'none';
+
+        if (!$('agree').checked) {
+            showFormMsg('শেষ ধাপে "সঠিক তথ্য" ঘরে টিক দিন।');
+            return;
+        }
+
         if (!validateAll()) {
             showFormMsg('সব তথ্য সঠিকভাবে দিন। লাল চিহ্নিত ঘরগুলো দেখুন।');
             return;
