@@ -135,11 +135,26 @@
             padding: 14px; margin-bottom: 14px; font-size: 14px; line-height: 1.7; color: #7c2d12;
         }
         .notice b { display: block; margin-bottom: 6px; font-size: 15px; }
+
         .agree {
-            display: flex; gap: 10px; align-items: flex-start; font-size: 14px;
+            display: flex; gap: 12px; align-items: flex-start; font-size: 14px;
             line-height: 1.6; margin: 0 0 14px; cursor: pointer; color: var(--ink); font-weight: 600;
+            user-select: none;
         }
-        .agree input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; }
+        .agree input[type=checkbox] {
+            /* hide the native box and draw our own so the tick always shows */
+            appearance: none; -webkit-appearance: none;
+            width: 24px; height: 24px; min-width: 24px; margin: 0; padding: 0;
+            border: 2px solid var(--green); border-radius: 7px; background: #fff;
+            cursor: pointer; flex-shrink: 0; position: relative; display: inline-block;
+            transition: background .15s, border-color .15s;
+        }
+        .agree input[type=checkbox]:checked { background: var(--green); border-color: var(--green); }
+        .agree input[type=checkbox]:checked::after {
+            content: ''; position: absolute; left: 7px; top: 2px; width: 6px; height: 13px;
+            border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg);
+        }
+        .agree input[type=checkbox]:focus { box-shadow: 0 0 0 4px rgba(37,211,102,0.2); }
 
         /* Submit */
         #formMsg {
@@ -353,7 +368,7 @@
         ভুল, অসম্পূর্ণ বা ভুয়া তথ্য থাকলে অ্যাকাউন্ট অনুমোদন দেওয়া হবে না।
     </div>
 
-    <label class="agree">
+    <label class="agree" for="agree">
         <input type="checkbox" id="agree">
         <span>আমি নিশ্চিত করছি যে আমার দেওয়া সব তথ্য সঠিক।</span>
     </label>
