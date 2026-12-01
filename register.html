@@ -191,10 +191,6 @@
             background: var(--green-soft); border-radius: 12px; padding: 12px; margin: 12px 0;
             word-break: break-all;
         }
-        .copy-btn {
-            width: 100%; background: #fff; color: var(--green-dark); border: 1.5px solid var(--green);
-            font-size: 15px; padding: 10px; margin-top: 0; border-radius: 12px; font-weight: 700; cursor: pointer;
-        }
         .wa-btn {
             display: block; background: #25D366; color: #fff; border-radius: 12px; padding: 13px;
             margin-top: 12px; text-decoration: none; font-weight: 700; font-size: 16px;
@@ -203,10 +199,6 @@
             background: #fff7ed; border-left: 4px solid #f97316; border-radius: 10px;
             padding: 10px 12px; margin-top: 16px; font-size: 13px; color: #9a3412;
             text-align: left; line-height: 1.6;
-        }
-        #waText {
-            width: 100%; min-height: 120px; margin-top: 10px; font-size: 14px; line-height: 1.6;
-            background: #f9fafb; text-align: left;
         }
 
         @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
@@ -383,16 +375,12 @@
         <p style="color:var(--muted); margin:6px 0;">আপনার নিবন্ধন সফলভাবে জমা হয়েছে।</p>
         <p style="margin:14px 0 0; font-weight:600;">আপনার স্টুডেন্ট আইডি</p>
         <div class="sid" id="sId"></div>
-        <button class="copy-btn" type="button" onclick="copyId()">আইডি কপি করুন</button>
 
         <div class="step-box">
-            <b>ধাপ ১:</b> উপরের <b>আইডি কপি করুন</b> বাটনে চাপুন।<br>
-            <b>ধাপ ২:</b> স্যারকে WhatsApp-এ আইডিটি পাঠান। নিচের বার্তাটি কপি করে পাঠাতে পারেন।
+            স্যারকে WhatsApp-এ নিচের বাটনে চাপলে আপনার নাম ও আইডি সহ বার্তা তৈরি থাকবে। শুধু <b>Send</b> চাপুন।
         </div>
 
-        <textarea id="waText" readonly></textarea>
-        <button class="copy-btn" type="button" onclick="copyWaText()">বার্তাটি কপি করুন</button>
-        <a id="waLink" class="wa-btn" href="#" target="_blank" rel="noopener">স্যারকে WhatsApp-এ পাঠান</a>
+        <a id="waLink" class="wa-btn" href="#" target="_blank" rel="noopener">📲 স্যারকে WhatsApp-এ পাঠান</a>
 
         <p style="font-size:13px; color:var(--muted); margin-top:14px;">অ্যাডমিন অনুমোদন দিলে আপনি ফোন নম্বর ও PIN দিয়ে লগইন করতে পারবেন।</p>
         <a class="back" href="index.html">লগইন পেজে যান</a>
@@ -401,7 +389,7 @@
 
 <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzdBbJNyuPXYqTPYwb5ysQwr-Mr8zAN9NTjd6gxfgq66_ED415lXcVzIKaXasC3a0fBvA/exec";
-    const TEACHER_WHATSAPP = '8801XXXXXXXXX'; // স্যারের নম্বর: দেশের কোডসহ, + ও 0 ছাড়া
+    const TEACHER_WHATSAPP = '8801767362508'; // স্যারের নম্বর: দেশের কোডসহ, + ও 0 ছাড়া
     const MAX_ORIGINAL_BYTES = 5 * 1024 * 1024;
     const MAX_COMPRESSED_BYTES = 100 * 1024;
     const COMPRESS_TARGET_MB = MAX_COMPRESSED_BYTES / (1024 * 1024);
@@ -410,7 +398,6 @@
     const LOG = '[REG]';
 
     let compressedBlob = null;
-    let studentIdValue = '';
 
     const $ = id => document.getElementById(id);
     const val = id => $(id).value.trim();
@@ -549,7 +536,7 @@
     $('photo').addEventListener('change', onPhotoChange);
     $('photoCam').addEventListener('change', onPhotoChange);
 
-        async function onPhotoChange(ev) {
+    async function onPhotoChange(ev) {
         const input = ev.target;
         const file = input.files[0];
 
@@ -698,40 +685,13 @@
             'আমি নিবন্ধন করেছি। অনুগ্রহ করে আমার নিবন্ধনটি অনুমোদন দিন। ধন্যবাদ।';
     }
 
-    function fillWaMessage(name, studentId) {
-        const msg = buildWaMessage(name, studentId);
-        $('waText').value = msg;
-        $('waLink').href = 'https://wa.me/' + TEACHER_WHATSAPP + '?text=' + encodeURIComponent(msg);
-    }
-
     function showSuccess(studentId, name) {
-        studentIdValue = studentId;
         $('regForm').style.display = 'none';
         $('sName').textContent = name;
         $('sId').textContent = studentId;
-        fillWaMessage(name, studentId);
+        $('waLink').href = 'https://wa.me/' + TEACHER_WHATSAPP + '?text=' + encodeURIComponent(buildWaMessage(name, studentId));
         $('successModal').style.display = 'flex';
         window.scrollTo(0, 0);
-    }
-
-    async function copyId() {
-        try {
-            await navigator.clipboard.writeText(studentIdValue);
-            alert('আইডি কপি হয়েছে: ' + studentIdValue);
-        } catch (e) {
-            log('clipboard failed', e && e.message);
-            alert('আইডি: ' + studentIdValue);
-        }
-    }
-
-    async function copyWaText() {
-        try {
-            await navigator.clipboard.writeText($('waText').value);
-            alert('বার্তাটি কপি হয়েছে। এখন WhatsApp-এ পেস্ট করুন।');
-        } catch (e) {
-            $('waText').select();
-            alert('কপি করা যায়নি। লেখাটি সিলেক্ট করে নিজে কপি করুন।');
-        }
     }
 
     log('page ready', { compressionLoaded: typeof imageCompression === 'function' });
