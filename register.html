@@ -117,6 +117,7 @@
             color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
         }
         .photo-btn.alt { background: #fff; color: var(--green-dark); border: 1.5px solid var(--green); }
+        .file-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
         #previewWrap { display: none; text-align: center; margin-top: 14px; }
         #previewImg {
             width: 120px; height: 120px; object-fit: cover; border-radius: 50%;
@@ -343,8 +344,8 @@
                     <button type="button" class="photo-btn" onclick="$('photoCam').click()">📸 ক্যামেরা দিয়ে তুলুন</button>
                     <button type="button" class="photo-btn alt" onclick="$('photo').click()">🖼️ গ্যালারি থেকে আপলোড</button>
                 </div>
-                <input id="photoCam" type="file" accept="image/*" capture="user" hidden>
-                <input id="photo" type="file" accept="image/*" hidden>
+                <input id="photoCam" type="file" accept="image/*" capture="user" class="file-hidden">
+                <input id="photo" type="file" accept="image/*" class="file-hidden">
 
                 <div class="hint">ছবি স্বয়ংক্রিয়ভাবে ১০০ KB-তে ছোট হবে। সর্বোচ্চ মূল আকার ৫ MB। মুখ স্পষ্ট দেখা যায় এমন ছবি দিন।</div>
                 <div class="err" id="err-photo"></div>
@@ -548,14 +549,17 @@
     $('photo').addEventListener('change', onPhotoChange);
     $('photoCam').addEventListener('change', onPhotoChange);
 
-    async function onPhotoChange(ev) {
-        const file = ev.target.files[0];
-        // Clear the other input so picking the same file again still fires change
-        ev.target.value = '';
+        async function onPhotoChange(ev) {
+        const input = ev.target;
+        const file = input.files[0];
+
         compressedBlob = null;
         $('compressInfo').style.display = 'none';
         $('previewWrap').style.display = 'none';
         setErr('photo', '');
+
+        // Reset the input so the same file can be picked again later
+        input.value = '';
 
         if (!file) { setErr('photo', 'ছবি বাছাই করুন।'); return; }
         log('photo selected', { type: file.type, originalBytes: file.size });
