@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="bn" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Panel | আমার ক্লাস রুম</title>
+    <meta name="theme-color" content="#128C7E">
+
+    <style>
+        :root {
+            --green: #25D366;
+            --green-dark: #128C7E;
+            --green-soft: #e8f8ee;
+            --ink: #1f2933;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', 'Noto Sans Bengali', system-ui, sans-serif;
+            color: var(--ink);
+            background: #eef2f5;
+            min-height: 100vh;
+        }
+
+        /* ---------- LOGIN ---------- */
+        #loginScreen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(160deg, #0f172a 0%, #1e293b 60%, #128C7E 140%);
+        }
+        .login-box {
+            width: 100%;
+            max-width: 380px;
+            background: #fff;
+            border-radius: 20px;
+            padding: 30px 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            animation: fadeUp .4s ease-out;
+        }
+        .login-box .icon { font-size: 40px; text-align: center; }
+        .login-box h1 {
+            margin: 8px 0 4px;
+            font-size: 20px;
+            text-align: center;
+            color: var(--green-dark);
+        }
+        .login-box .sub {
+            text-align: center;
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0 0 22px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin: 14px 0 6px;
+        }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            background: #fbfcfd;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--green);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(37,211,102,0.15);
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--green), var(--green-dark));
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .1s, opacity .2s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: .6; cursor: not-allowed; }
+        .err {
+            display: none;
+            margin-top: 14px;
+            background: #fdecea;
+            color: var(--danger);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        /* ---------- DASHBOARD ---------- */
+        #dashboardScreen { display: none; }
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: linear-gradient(135deg, var(--green), var(--green-dark));
+            color: #fff;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 14px rgba(18,140,126,0.25);
+        }
+        .topbar h2 { margin: 0; font-size: 17px; }
+        .topbar small { opacity: .9; font-size: 12px; }
+        .logout {
+            width: auto;
+            margin: 0;
+            padding: 7px 14px;
+            border: 1px solid rgba(255,255,255,.5);
+            background: rgba(255,255,255,.15);
+            color: #fff;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 60px; }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: #fff;
+            padding: 6px;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+            margin-bottom: 16px;
+        }
+        .tab {
+            border: none;
+            background: transparent;
+            padding: 10px 6px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+        }
+        .tab.active {
+            background: var(--green-soft);
+            color: var(--green-dark);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .toolbar h3 { margin: 0; font-size: 16px; color: var(--green-dark); }
+        .refresh {
+            width: auto;
+            margin: 0;
+            padding: 7px 12px;
+            border: none;
+            border-radius: 10px;
+            background: var(--green-soft);
+            color: var(--green-dark);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+            border-left: 4px solid var(--green);
+        }
+        .card h4 { margin: 0 0 8px; font-size: 16px; color: var(--green-dark); }
+        .card p { margin: 4px 0; font-size: 14px; color: #555; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--green-soft);
+            color: var(--green-dark);
+            padding: 3px 8px;
+            border-radius: 20px;
+            margin-bottom: 6px;
+        }
+        .join {
+            display: block;
+            margin-top: 10px;
+            padding: 10px;
+            text-align: center;
+            background: #007bff;
+            color: #fff;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px 10px;
+            background: #fff;
+            border-radius: 14px;
+        }
+        .loading { text-align: center; color: var(--muted); padding: 20px; display: none; }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    </style>
+</head>
+<body translate="no">
+
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen">
+    <div class="login-box">
+        <div class="icon">🛡️</div>
+        <h1>Admin Panel</h1>
+        <p class="sub">অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন</p>
+
+        <label for="email">ইমেইল</label>
+        <input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
+
+        <label for="password">পাসওয়ার্ড</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+
+        <button id="loginBtn" class="btn" type="button">লগইন করুন</button>
+        <div class="err" id="errorMsg"></div>
+    </div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="dashboardScreen">
+    <div class="topbar">
+        <div>
+            <h2 id="welcomeText">Admin</h2>
+            <small>ব্যবস্থাপনা প্যানেল</small>
+        </div>
+        <button class="logout" id="logoutBtn" type="button">লগআউট</button>
+    </div>
+
+    <div class="wrap">
+        <div class="tabs">
+            <button class="tab active" data-tab="notices" type="button">📌 নোটিশ</button>
+            <button class="tab" data-tab="free" type="button">🆓 ফ্রি ক্লাস</button>
+            <button class="tab" data-tab="private" type="button">⭐ প্রাইভেট</button>
+        </div>
+
+        <div class="toolbar">
+            <h3 id="sectionTitle">নোটিশ বোর্ড</h3>
+            <button class="refresh" id="refreshBtn" type="button">🔄 রিফ্রেশ</button>
+        </div>
+
+        <div class="loading" id="loading">লোড হচ্ছে...</div>
+        <div id="content"></div>
+    </div>
+</div>
+
+<script>
+    // ================= CONFIG =================
+    const API_URL = "https://script.google.com/macros/s/AKfycbzdBbJNyuPXYqTPYwb5ysQwr-Mr8zAN9NTjd6gxfgq66_ED415lXcVzIKaXasC3a0fBvA/exec";
+    const SESSION_KEY = 'adminSession';
+    const LOG = '[ADMIN]';
+
+    let adminName = null;
+    let currentTab = 'notices';
+    let cache = { notices: [], free: [], private: [] };
+
+    const $ = id => document.getElementById(id);
+
+    function log(msg, data) {
+        if (data !== undefined) console.log(LOG, msg, data);
+        else console.log(LOG, msg);
+    }
+
+    function esc(v) {
+        return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // ================= SESSION (name only, never the password) =================
+    function saveSession(name) {
+        try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ name })); }
+        catch (e) { log('session save failed', e.message); }
+    }
+    function loadSession() {
+        try {
+            const raw = sessionStorage.getItem(SESSION_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+    }
+    function clearSession() {
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
+
+    // ================= LOGIN =================
+    async function handleLogin() {
+        const email = $('email').value.trim();
+        const password = $('password').value.trim();
+        const errorMsg = $('errorMsg');
+        const btn = $('loginBtn');
+
+        if (!email || !password) {
+            showError('ইমেইল ও পাসওয়ার্ড দিন।');
+            return;
+        }
+
+        errorMsg.style.display = 'none';
+        btn.textContent = 'অপেক্ষা করুন...';
+        btn.disabled = true;
+        log('login attempt');
+
+        try {
+            const url = `${API_URL}?action=login&role=admin&id=${encodeURIComponent(email)}&pin=${encodeURIComponent(password)}`;
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (data.status === 'success' && data.role === 'admin') {
+                log('login success');
+                adminName = data.name || 'Admin';
+                saveSession(adminName);
+                $('password').value = '';
+                showDashboard();
+            } else {
+                showError(data.message || 'লগইন ব্যর্থ হয়েছে।');
+            }
+        } catch (err) {
+            log('login network error', err && err.message);
+            showError('নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।');
+        }
+
+        btn.textContent = 'লগইন করুন';
+        btn.disabled = false;
+    }
+
+    function showError(msg) {
+        const e = $('errorMsg');
+        e.textContent = msg;
+        e.style.display = 'block';
+    }
+
+    function logout() {
+        log('logout');
+        adminName = null;
+        clearSession();
+        cache = { notices: [], free: [], private: [] };
+        $('dashboardScreen').style.display = 'none';
+        $('loginScreen').style.display = 'flex';
+        $('email').value = '';
+        $('password').value = '';
+    }
+
+    // ================= DASHBOARD =================
+    function showDashboard() {
+        $('loginScreen').style.display = 'none';
+        $('dashboardScreen').style.display = 'block';
+        $('welcomeText').textContent = `স্বাগতম, ${adminName}`;
+        loadAll();
+    }
+
+    async function loadAll() {
+        $('loading').style.display = 'block';
+        try {
+            const [n, f, p] = await Promise.all([
+                fetch(`${API_URL}?action=getNotices`).then(r => r.json()),
+                fetch(`${API_URL}?action=getFreeClasses`).then(r => r.json()),
+                fetch(`${API_URL}?action=getPrivateClasses`).then(r => r.json())
+            ]);
+            cache.notices = n.data || [];
+            cache.free = f.data || [];
+            cache.private = p.data || [];
+            log('data loaded', { notices: cache.notices.length, free: cache.free.length, private: cache.private.length });
+        } catch (err) {
+            log('load failed', err && err.message);
+        }
+        $('loading').style.display = 'none';
+        render();
+    }
+
+    function render() {
+        const c = $('content');
+        if (currentTab === 'notices') {
+            $('sectionTitle').textContent = 'নোটিশ বোর্ড';
+            renderNotices(cache.notices, c);
+        } else if (currentTab === 'free') {
+            $('sectionTitle').textContent = 'ফ্রি ক্লাস';
+            renderClasses(cache.free, c);
+        } else {
+            $('sectionTitle').textContent = 'প্রাইভেট ক্লাস';
+            renderClasses(cache.private, c);
+        }
+    }
+
+    function renderNotices(list, c) {
+        if (!list.length) { c.innerHTML = '<div class="empty">কোনো নোটিশ নেই।</div>'; return; }
+        c.innerHTML = list.map(n => `
+            <div class="card">
+                <p style="font-weight:700;color:#1f2933">📢 ${esc(n.NoticeText)}</p>
+                <p style="font-size:12px;color:#888">📅 ${esc(n.Date)}${n.TargetAudience ? ' | 🎯 ' + esc(n.TargetAudience) : ''}</p>
+            </div>`).join('');
+    }
+
+    function renderClasses(list, c) {
+        if (!list.length) { c.innerHTML = '<div class="empty">কোনো ক্লাস নেই।</div>'; return; }
+        c.innerHTML = list.map(cl => {
+            const link = /^https?:\/\//.test(cl.MeetLink || '') ? cl.MeetLink : '#';
+            const batch = cl.BatchName ? `<p>👥 ব্যাচ: ${esc(cl.BatchName)}</p>` : '';
+            return `
+            <div class="card">
+                <h4>${esc(cl.Subject)}</h4>
+                <p>👨‍🏫 ${esc(cl.TeacherName)}</p>
+                <p>📅 ${esc(cl.Date)} | ⏰ ${esc(cl.Time)}</p>
+                ${batch}
+                <a class="join" href="${link}" target="_blank" rel="noopener">🎥 ক্লাসের লিংক</a>
+            </div>`;
+        }).join('');
+    }
+
+    // ================= EVENTS =================
+    document.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentTab = btn.dataset.tab;
+            document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+            render();
+        });
+    });
+
+    $('loginBtn').addEventListener('click', handleLogin);
+    $('password').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+    $('logoutBtn').addEventListener('click', logout);
+    $('refreshBtn').addEventListener('click', loadAll);
+
+    // ================= BOOT =================
+    // Page refresh করলেও যেন login থাকে
+    const saved = loadSession();
+    if (saved && saved.name) {
+        adminName = saved.name;
+        showDashboard();
+    }
+</script>
+</body>
+</html>
