@@ -1,0 +1,28 @@
+Surute caude k ki dibo 
+
+PROJECT: Student Portal (আমার ক্লাস রুম)
+Bangla student registration, login, notice ও class dashboard.
+
+FRONTEND (GitHub Pages: Raket5/student-portal)
+- index.html: login page, PWA install banner, notice + class dashboard
+- register.html: registration form, browser-e photo compress (100KB), service-worker.js, manifest.json, icons
+
+BACKEND (Google Apps Script web app)
+- doGet: login, getNotices, getFreeClasses, getPrivateClasses
+- doPost: register (JSON body, text/plain to avoid CORS preflight)
+- Linked sheet "Student Portal DB" tabs: Admins, Students, Register, Pass, FreeClasses, PrivateClasses, Notices
+
+STUDENTS SHEET COLUMNS
+StudentID (STD-YYYY-NNNN), Name, Phone, PIN, CourseType, Status, StudentID, ParentPhone, WhatsApp, Email, PhotoURL, RegDate, School, Class, RollNo, PresentAddress, DateOfBirth, Age, Gender, ReferralCode
+
+RULES
+- Phone: 01[3-9] + 8 digits. Parent phone same format.
+- WhatsApp must equal phone or parent phone.
+- PIN min 8 chars. Age 3-60, calculated on server.
+- Login allowed only when Status = Approved or Active.
+- Photos saved in Drive folder per student (STD-ID), shared "anyone with link".
+- Admin manually changes Status Pending -> Approved in sheet.
+
+OPEN ITEMS
+- register does not write CourseType, so new students get blank CourseType and see Free classes by default.
+- Login sends PIN in URL query string (GET).
