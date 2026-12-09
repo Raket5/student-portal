@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="bn" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<title>আমার ক্লাস রুম | শিক্ষার্থী</title>
+<meta name="theme-color" content="#128C7E">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--g:#25D366;--gd:#128C7E;--gs:#e8f8ee;--ink:#1f2933;--mu:#6b7280;--line:#e5e7eb;--bad:#dc2626;--warn:#f97316;--bg:#f3f6f8}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Segoe UI','Noto Sans Bengali',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:86px}
+.app{max-width:520px;margin:0 auto;min-height:100vh}
+
+/* Login */
+#loginView{min-height:100vh;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,var(--g),var(--gd))}
+.login-box{width:100%;max-width:380px;background:#fff;border-radius:20px;padding:28px 22px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.login-box h1{margin:4px 0 4px;font-size:20px;text-align:center;color:var(--gd)}
+.login-box .sub{text-align:center;font-size:13px;color:var(--mu);margin:0 0 16px}
+
+/* Header */
+.top{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;padding:20px 18px 26px;border-radius:0 0 24px 24px;box-shadow:0 8px 24px rgba(18,140,126,.25)}
+.top .hi{font-size:13px;opacity:.9}
+.top h1{margin:4px 0 0;font-size:21px}
+.top .sid{display:inline-block;margin-top:10px;font-size:12px;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px}
+.view{padding:16px 14px}
+
+/* Cards and text */
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--gd)}
+.card p{margin:6px 0;font-size:14px;line-height:1.6;color:#4b5563}
+.sec-title{font-size:15px;font-weight:700;color:var(--gd);margin:18px 2px 10px}
+.small{font-size:12px;color:var(--mu)}
+.empty{text-align:center;color:var(--mu);padding:26px 10px;background:#fff;border-radius:14px}
+
+.banner{border-radius:14px;padding:14px;margin-bottom:14px;font-size:14px;line-height:1.6}
+.banner.warn{background:#fff7ed;color:#9a3412;border-left:4px solid var(--warn)}
+.banner.ok{background:var(--gs);color:#14532d;border-left:4px solid var(--g)}
+.banner.info{background:#eff6ff;color:#1e40af;border-left:4px solid #3b82f6}
+
+.bar{height:9px;background:#eef0f3;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--g),var(--gd));transition:width .4s}
+
+/* Buttons and forms */
+.btn{display:block;width:100%;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--g),var(--gd));margin-top:10px;font-family:inherit}
+.btn.alt{background:#fff;color:var(--gd);border:1.5px solid var(--g)}
+.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:13px;margin-top:0}
+.btn:disabled{opacity:.6}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px;color:#374151}
+.req{color:var(--bad)}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;background:#fbfcfd;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);background:#fff;box-shadow:0 0 0 4px rgba(37,211,102,.15)}
+textarea{min-height:84px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--mu)}
+
+/* Python lessons */
+.lessons{display:flex;flex-direction:column;gap:10px}
+.lesson{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);cursor:pointer;border:1.5px solid transparent}
+.lesson.on{border-color:var(--g)}
+.lesson .n{width:34px;height:34px;border-radius:50%;background:var(--gs);color:var(--gd);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.lesson.done .n{background:var(--g);color:#fff}
+.lesson.locked{opacity:.7}
+.lesson .t{flex:1;font-size:14px;font-weight:600}
+.lesson .lk{font-size:16px}
+.code{font-family:Consolas,'Courier New',monospace;min-height:150px;font-size:14px;background:#0f172a;color:#e2e8f0;border-color:#0f172a;direction:ltr;text-align:left}
+.code:focus{background:#111c33;border-color:var(--g)}
+.out{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:Consolas,monospace;font-size:13px;white-space:pre-wrap;min-height:54px;direction:ltr;text-align:left;margin-top:10px}
+.result{margin-top:10px;font-size:14px;font-weight:700;padding:10px 12px;border-radius:10px;display:none}
+.result.ok{display:block;background:var(--gs);color:#14532d}
+.result.bad{display:block;background:#fdecea;color:var(--bad)}
+.lock{text-align:center;padding:28px 16px}
+.lock .i{font-size:42px}
+.lock h2{margin:8px 0 6px;font-size:17px}
+
+/* Private */
+.price{display:flex;align-items:baseline;gap:8px;margin:6px 0 12px}
+.price b{font-size:34px;color:var(--gd)}
+.price span{color:var(--mu);font-size:14px}
+.feat{list-style:none;padding:0;margin:0}
+.feat li{padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px;color:#374151}
+.feat li:last-child{border-bottom:none}
+.feat li::before{content:'✓ ';color:var(--g);font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--gs);color:var(--gd)}
+
+/* Bottom nav */
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:50;max-width:520px;margin:0 auto}
+.bottom a{flex:1;text-align:center;text-decoration:none;color:var(--mu);font-size:20px;padding:4px 0;border-radius:12px}
+.bottom a span{display:block;font-size:11px;font-weight:600;margin-top:2px}
+.bottom a.on{color:var(--gd);background:var(--gs)}
+
+/* Payment modal and toast */
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;align-items:flex-end;justify-content:center}
+.modal .sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow-y:auto}
+.modal h2{margin:0 0 8px;font-size:18px;color:var(--gd)}
+.num{font-size:20px;font-weight:800;letter-spacing:1px;background:var(--gs);color:var(--gd);padding:12px;border-radius:12px;text-align:center;margin:10px 0}
+#toast{display:none;position:fixed;left:50%;bottom:98px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:200;max-width:90%;text-align:center}
+#toast.bad{background:var(--bad)}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginView">
+  <div class="login-box">
+    <div style="font-size:40px;text-align:center">📚</div>
+    <h1>আমার ক্লাস রুম</h1>
+    <p class="sub">ফোন নম্বর ও PIN দিয়ে লগইন করুন</p>
+    <label for="lPhone">ফোন নম্বর</label>
+    <input id="lPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">
+    <label for="lPin">PIN</label>
+    <input id="lPin" type="password" placeholder="PIN">
+    <button class="btn" id="lBtn" type="button">লগইন করুন</button>
+    <div class="banner warn" id="lMsg" style="display:none;margin:12px 0 0"></div>
+    <p style="text-align:center;margin-top:14px"><a href="register.html" style="color:var(--gd);font-weight:700">নতুন নিবন্ধন করুন</a></p>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="appView" class="app" style="display:none">
+  <div class="top">
+    <div class="hi">আমার ক্লাস রুম</div>
+    <h1 id="hello">লোড হচ্ছে...</h1>
+    <span class="sid" id="sid"></span>
+  </div>
+  <div class="view" id="view"></div>
+</div>
+
+<nav class="bottom" id="bottomNav" style="display:none">
+  <a href="#home" data-nav="home">🏠<span>হোম</span></a>
+  <a href="#python" data-nav="python">🐍<span>Python</span></a>
+  <a href="#private" data-nav="private">⭐<span>প্রাইভেট</span></a>
+  <a href="#profile" data-nav="profile">👤<span>প্রোফাইল</span></a>
+</nav>
+
+<div id="toast"></div>
+
+<!-- Payment modal -->
+<div class="modal" id="payModal">
+  <div class="sheet">
+    <h2>প্রাইভেট ব্যাচে এনরোল</h2>
+    <p class="small">নিচের নম্বরে <b>৬০০ টাকা</b> Send Money করুন, তারপর TrxID দিন।</p>
+    <label for="payMethod">পেমেন্ট মাধ্যম</label>
+    <select id="payMethod">
+      <option value="bKash">bKash</option>
+      <option value="Nagad">Nagad</option>
+    </select>
+    <div class="num">০১XXXXXXXXX</div>
+    <label for="trx">Transaction ID (TrxID) <span class="req">*</span></label>
+    <input id="trx" type="text" placeholder="যেমন: 8J3K2L9M0N" autocomplete="off">
+    <button class="btn" data-act="submitPay" type="button">পেমেন্ট জমা দিন</button>
+    <button class="btn alt" data-act="closePay" type="button">বাতিল</button>
+  </div>
+</div>
+
+<script>
+// ================= CONFIG =================
+const API_URL = "https://script.google.com/macros/s/AKfycbzdBbJNyuPXYqTPYwb5ysQwr-Mr8zAN9NTjd6gxfgq66_ED415lXcVzIKaXasC3a0fBvA/exec";
+const TOKEN_KEY = 'cr_token';
+const CLASS_OPTIONS = [['6','শ্রেণি ৬'],['7','শ্রেণি ৭'],['8','শ্রেণি ৮'],['9','শ্রেণি ৯'],['10','শ্রেণি ১০'],['Inter','ইন্টারমিডিয়েট']];
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ================= STATE =================
+let me = null;               // শিক্ষার্থীর তথ্য (সার্ভার থেকে)
+let lessons = [];            // পাঠের তালিকা (সার্ভার থেকে)
+let home = { notices: [], freeClasses: [] };
+let privateList = [];
+let activeOrder = null;
+let draft = {};              // পাঠের কোড (শুধু এই ট্যাবে)
+let pyInstance = null, pyReady = false;
+
+// ================= TOKEN =================
+function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+function setToken(t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
+function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+
+// ================= API =================
+// সব অনুরোধ POST, text/plain (Apps Script এর সাথে CORS সমস্যা এড়াতে)
+async function api(action, extra = {}) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, token: getToken(), ...extra })
+  });
+  const data = await res.json();
+  if (data.code === 'AUTH') {
+    clearToken();
+    showLogin('সেশন শেষ হয়েছে, আবার লগইন করুন।');
+  }
+  return data;
+}
+
+// ================= VIEW SWITCH =================
+function showLogin(msg = '') {
+  me = null;
+  $('appView').style.display = 'none';
+  $('bottomNav').style.display = 'none';
+  $('loginView').style.display = 'flex';
+  const m = $('lMsg');
+  m.textContent = msg;
+  m.style.display = msg ? 'block' : 'none';
+}
+
+function showApp() {
+  $('loginView').style.display = 'none';
+  $('appView').style.display = 'block';
+  $('bottomNav').style.display = 'flex';
+}
+
+async function doLogin() {
+  const phone = $('lPhone').value.trim();
+  const pin = $('lPin').value.trim();
+  const m = $('lMsg');
+  if (!phone || !pin) { m.textContent = 'ফোন নম্বর ও PIN দিন।'; m.style.display = 'block'; return; }
+
+  $('lBtn').disabled = true;
+  try {
+    const r = await api('studentLogin', { phone, pin });
+    if (r.status === 'success') {
+      setToken(r.token);
+      me = r.me;
+      $('lPin').value = '';
+      await startApp();
+    } else {
+      m.textContent = r.message || 'লগইন হয়নি।';
+      m.style.display = 'block';
+    }
+  } catch (e) {
+    m.textContent = 'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।';
+    m.style.display = 'block';
+  }
+  $('lBtn').disabled = false;
+}
+
+async function logout() {
+  await api('logout');
+  clearToken();
+  lessons = []; privateList = []; draft = {}; activeOrder = null;
+  showLogin();
+}
+
+// ================= DATA =================
+async function refreshAll() {
+  const [m, l, h] = await Promise.all([api('getMe'), api('getLessons'), api('getHome')]);
+  if (m.status === 'success') me = m.me;
+  if (l.status === 'success') lessons = l.lessons;
+  if (h.status === 'success') home = h;
+
+  privateList = [];
+  if (me && me.access.private) {
+    const p = await api('getPrivateClasses');
+    if (p.status === 'success') privateList = p.data;
+  }
+}
+
+async function startApp() {
+  showApp();
+  await refreshAll();
+  if (!me) { toast('ডেটা আনা যায়নি। আবার চেষ্টা করুন।', true); return; }
+  render();
+}
+
+// ================= ROUTING & GATE =================
+function page() { return (location.hash || '#home').slice(1); }
+
+function render() {
+  if (!me) return;
+  $('hello').textContent = me.name ? `স্বাগতম, ${me.name}` : 'স্বাগতম';
+  $('sid').textContent = me.studentId;
+
+  let p = page();
+  // Pending বা প্রোফাইল অসম্পূর্ণ হলে শুধু প্রোফাইল পাতা
+  if (p !== 'profile' && (me.status !== 'Approved' || !me.profileDone)) p = 'profile';
+  if (p !== page()) { location.hash = '#' + p; return; }
+
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === p));
+  const views = { home: viewHome, python: viewPython, private: viewPrivate, profile: viewProfile };
+  $('view').innerHTML = (views[p] || viewHome)();
+}
+
+window.addEventListener('hashchange', () => {
+  if (me) refreshAll().then(render);
+});
+
+// ================= PAGES =================
+function viewHome() {
+  const done = lessons.filter(l => l.done).length;
+  const total = lessons.length || 1;
+  const pct = Math.round(done / total * 100);
+
+  const notices = home.notices.length
+    ? home.notices.map(n => `<div class="card"><p>📢 ${esc(n.NoticeText)}</p><p class="small">📅 ${esc(n.Date)}</p></div>`).join('')
+    : '<div class="empty">কোনো নোটিশ নেই।</div>';
+
+  const classes = home.freeClasses.length
+    ? home.freeClasses.map(c => `
+        <div class="card">
+          <h2>${esc(c.Subject)}</h2>
+          <p>👨‍🏫 ${esc(c.TeacherName)}</p>
+          <p>📅 ${esc(c.Date)} | ⏰ ${esc(c.Time)}</p>
+          ${/^https?:\/\//.test(c.MeetLink || '') ? `<a class="btn sm" href="${esc(c.MeetLink)}" target="_blank" rel="noopener">🎥 ক্লাসে যোগ দিন</a>` : '<p class="small">লিংক ক্লাসের আগে যোগ হবে।</p>'}
+        </div>`).join('')
+    : '<div class="empty">আপাতত কোনো ক্লাস নেই।</div>';
+
+  return `
+    <div class="card">
+      <h2>আপনার অগ্রগতি</h2>
+      <p>Python: ${done} / ${lessons.length} পাঠ শেষ</p>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+      <a class="btn" href="#python">শেখা চালিয়ে যান</a>
+    </div>
+    <div class="sec-title">📌 নোটিশ</div>
+    ${notices}
+    <div class="sec-title">📅 আসন্ন ফ্রি ক্লাস</div>
+    ${classes}`;
+}
+
+function pickActive() {
+  if (activeOrder !== null && lessons.some(l => l.order === activeOrder)) return activeOrder;
+  const next = lessons.find(l => !l.done && !l.locked) || lessons[0];
+  return next ? next.order : null;
+}
+
+function viewPython() {
+  const current = pickActive();
+  const list = lessons.map(l => `
+    <div class="lesson ${l.order === current ? 'on' : ''} ${l.done ? 'done' : ''} ${l.locked ? 'locked' : ''}" data-act="lesson" data-order="${l.order}">
+      <div class="n">${l.done ? '✔' : l.order}</div>
+      <div class="t">${esc(l.title)}</div>
+      ${l.locked ? '<div class="lk">🔒</div>' : ''}
+    </div>`).join('') || '<div class="empty">এখনো কোনো পাঠ যোগ হয়নি।</div>';
+
+  const L = lessons.find(l => l.order === current);
+  let body = '';
+
+  if (L && L.locked) {
+    body = `<div class="card lock">
+      <div class="i">🔒</div>
+      <h2>এই পাঠটি প্রাইভেট ব্যাচের</h2>
+      <p>প্রাইভেট অ্যাক্সেস পেলে এটি খুলবে।</p>
+      <a class="btn" href="#private">প্রাইভেট দেখুন</a>
+    </div>`;
+  } else if (L) {
+    const code = draft[L.order] !== undefined ? draft[L.order] : L.starter;
+    body = `<div class="card">
+      <h2>${esc(L.title)}</h2>
+      <p>${esc(L.body)}</p>
+      <p><b>কাজ:</b> ${esc(L.task)}</p>
+      <textarea class="code" id="pyCode" spellcheck="false">${esc(code)}</textarea>
+      ${pyReady
+        ? '<button class="btn" data-act="runPy" type="button">▶ চালান ও যাচাই করুন</button>'
+        : '<button class="btn" id="pyLoad" data-act="loadPy" type="button">Python চালু করুন</button><p class="small" id="pyStatus">প্রথমবার চালু করতে প্রায় ১০ MB লাগে।</p>'}
+      <div class="out" id="pyOut">আউটপুট এখানে দেখাবে</div>
+      <div class="result" id="pyResult"></div>
+    </div>`;
+  }
+
+  return `<div class="sec-title">পাঠসমূহ</div><div class="lessons">${list}</div>${body}`;
+}
+
+function viewPrivate() {
+  if (me.access.private) {
+    const list = privateList.map(c => `
+      <div class="card">
+        <h2>${esc(c.Subject)}</h2>
+        <p>👨‍🏫 ${esc(c.TeacherName)}</p>
+        <p>📅 ${esc(c.Date)} | ⏰ ${esc(c.Time)}</p>
+        ${c.BatchName ? `<p>👥 ব্যাচ: ${esc(c.BatchName)}</p>` : ''}
+        ${/^https?:\/\//.test(c.MeetLink || '') ? `<a class="btn sm" href="${esc(c.MeetLink)}" target="_blank" rel="noopener">🎥 ক্লাসে যোগ দিন</a>` : '<p class="small">লিংক ক্লাসের আগে যোগ হবে।</p>'}
+      </div>`).join('') || '<div class="empty">এখনো কোনো ক্লাস নির্ধারিত হয়নি।</div>';
+
+    return `<div class="banner ok">✅ আপনার প্রাইভেট অ্যাক্সেস আছে। মেয়াদ: ${esc(me.access.validUntil)}</div>
+      <div class="sec-title">প্রাইভেট ক্লাস</div>${list}`;
+  }
+
+  return `
+    <div class="card">
+      <span class="tag">সীমিত আসন</span>
+      <h2 style="margin-top:10px">প্রাইভেট ICT ব্যাচ</h2>
+      <p>ক্লাস ৬ থেকে ১০ ও ইন্টারমিডিয়েট শিক্ষার্থীদের জন্য। আরও গভীরে শিখতে চাইলে এই ব্যাচ।</p>
+      <div class="price"><b>৬০০ ৳</b><span>/ ৩ মাস</span></div>
+      <ul class="feat">
+        <li>সপ্তাহে নির্ধারিত লাইভ ক্লাস (সময়সূচি এনরোলের পর জানানো হবে)</li>
+        <li>প্রতি সপ্তাহে অনুশীলন ও ছোট প্রজেক্ট</li>
+        <li>প্রশ্ন করার সুযোগ ও শিক্ষকের সহায়তা</li>
+        <li>ক্লাসের রেকর্ড ও নোট</li>
+      </ul>
+    </div>
+    <button class="btn" data-act="openPay" type="button">এনরোল করতে চাই</button>
+    <p class="hint" style="text-align:center;margin-top:8px">পেমেন্ট যাচাইয়ের পর অ্যাক্সেস খুলবে।</p>`;
+}
+
+function viewProfile() {
+  const p = me.profile;
+  let banner;
+  if (me.status !== 'Approved') banner = '<div class="banner warn">⏳ আপনার নিবন্ধন অনুমোদনের অপেক্ষায় আছে। প্রোফাইল সম্পূর্ণ রাখুন, অনুমোদনের পর সব পাঠ খুলে যাবে।</div>';
+  else if (me.profileDone) banner = '<div class="banner ok">✅ প্রোফাইল সম্পূর্ণ।</div>';
+  else banner = '<div class="banner info">প্রোফাইল সম্পূর্ণ করলে পাঠ খুলে যাবে।</div>';
+
+  const opts = CLASS_OPTIONS.map(([v, l]) => `<option value="${v}" ${p.class === v ? 'selected' : ''}>${l}</option>`).join('');
+
+  return `
+    ${banner}
+    <div class="card">
+      <h2>আমার তথ্য</h2>
+      <label for="pName">পুরো নাম <span class="req">*</span></label>
+      <input id="pName" value="${esc(me.name)}" placeholder="আপনার নাম">
+      <label for="pSchool">স্কুল / কলেজ <span class="req">*</span></label>
+      <input id="pSchool" value="${esc(p.school)}" placeholder="প্রতিষ্ঠানের নাম">
+      <div class="grid2">
+        <div>
+          <label for="pClass">শ্রেণি <span class="req">*</span></label>
+          <select id="pClass"><option value="">নির্বাচন করুন</option>${opts}</select>
+        </div>
+        <div>
+          <label for="pRoll">রোল <span class="req">*</span></label>
+          <input id="pRoll" inputmode="numeric" value="${esc(p.roll)}" placeholder="যেমন: 12">
+        </div>
+      </div>
+      <label for="pAddr">বর্তমান ঠিকানা <span class="req">*</span></label>
+      <textarea id="pAddr" placeholder="গ্রাম/মহল্লা, থানা, জেলা">${esc(p.address)}</textarea>
+      <label for="pEmail">ইমেইল <span class="hint">(ঐচ্ছিক)</span></label>
+      <input id="pEmail" type="email" value="${esc(p.email)}" placeholder="example@mail.com">
+      <button class="btn" data-act="saveProfile" type="button">সংরক্ষণ করুন</button>
+    </div>
+    <div class="card">
+      <p class="small">শিক্ষার্থী আইডি: <b>${esc(me.studentId)}</b></p>
+      <p class="small">অবস্থা: ${esc(me.status)}</p>
+      <button class="btn alt" data-act="logout" type="button">লগআউট</button>
+    </div>`;
+}
+
+// ================= PROFILE SAVE =================
+async function saveProfile() {
+  const v = {
+    name: $('pName').value.trim(),
+    school: $('pSchool').value.trim(),
+    class: $('pClass').value,
+    roll: $('pRoll').value.trim(),
+    address: $('pAddr').value.trim(),
+    email: $('pEmail').value.trim()
+  };
+  if (!v.name || !v.school || !v.class || !v.roll || !v.address) {
+    toast('লাল তারকা দেওয়া সব ঘর পূরণ করুন।', true);
+    return;
+  }
+  const r = await api('saveProfile', v);
+  if (r.status === 'success') {
+    me = r.me;
+    toast('প্রোফাইল সংরক্ষণ হয়েছে।');
+    if (me.canLearn) location.hash = '#home';
+    else render();
+  } else {
+    toast(r.message || 'সংরক্ষণ হয়নি।', true);
+  }
+}
+
+// ================= PYTHON =================
+function loadScriptOnce(src) {
+  return new Promise((res, rej) => {
+    if (document.querySelector(`script[src="${src}"]`)) return res();
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = res;
+    s.onerror = () => rej(new Error('লোড হয়নি'));
+    document.head.appendChild(s);
+  });
+}
+
+async function loadPython() {
+  const btn = $('pyLoad'), st = $('pyStatus');
+  if (btn) { btn.disabled = true; btn.textContent = 'চালু হচ্ছে...'; }
+  try {
+    await loadScriptOnce('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+    pyInstance = await loadPyodide();
+    pyReady = true;
+    render();
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = 'আবার চেষ্টা করুন'; }
+    if (st) st.textContent = 'ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।';
+  }
+}
+
+async function runLesson() {
+  const current = pickActive();
+  const L = lessons.find(l => l.order === current);
+  if (!L || L.locked) return;
+
+  const code = $('pyCode').value;
+  const out = $('pyOut');
+  const res = $('pyResult');
+  const buf = [];
+  out.textContent = 'চলছে...';
+  res.className = 'result';
+
+  try {
+    pyInstance.setStdout({ batched: s => buf.push(s) });
+    pyInstance.setStderr({ batched: s => buf.push(s) });
+    await pyInstance.runPythonAsync(code);
+  } catch (e) {
+    buf.push(String(e.message || e).split('\n').slice(-2).join('\n'));
+  }
+
+  const text = buf.join('\n').trim();
+  out.textContent = text || '(কোনো আউটপুট নেই)';
+
+  // স্পেস ও লাইন বদল উপেক্ষা করে তুলনা: "1 2 3" এবং "1\n2\n3" একই ধরা হবে
+  const norm = s => String(s || '').split(/\s+/).filter(Boolean).join(' ');
+
+  if (norm(text) === norm(L.expected)) {
+    res.textContent = '✅ সঠিক হয়েছে!';
+    res.className = 'result ok';
+    const r = await api('completeLesson', { order: L.order });
+    if (r.status === 'success') {
+      await refreshAll();
+      const next = lessons.find(l => l.order > L.order && !l.locked);
+      activeOrder = next ? next.order : L.order;
+      render();
+    } else {
+      toast(r.message || 'অগ্রগতি সংরক্ষণ হয়নি।', true);
+    }
+  } else {
+    res.textContent = '❌ এখনও মেলেনি। কাজটি আবার পড়ে দেখুন।';
+    res.className = 'result bad';
+  }
+}
+
+// ================= PAYMENT =================
+function openPay() { $('payModal').style.display = 'flex'; }
+function closePay() { $('payModal').style.display = 'none'; }
+
+async function submitPay() {
+  const r = await api('submitPayment', { method: $('payMethod').value, trxId: $('trx').value.trim() });
+  if (r.status === 'success') {
+    closePay();
+    $('trx').value = '';
+    toast('পেমেন্ট জমা হয়েছে। যাচাইয়ের পর অ্যাক্সেস খুলবে।');
+  } else {
+    toast(r.message || 'জমা হয়নি।', true);
+  }
+}
+
+// ================= TOAST =================
+function toast(msg, bad = false) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = bad ? 'bad' : '';
+  t.style.display = 'block';
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.style.display = 'none', 2600);
+}
+
+// ================= EVENTS (delegation) =================
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act;
+  if (a === 'lesson') { activeOrder = Number(el.dataset.order); render(); }
+  else if (a === 'loadPy') loadPython();
+  else if (a === 'runPy') runLesson();
+  else if (a === 'openPay') openPay();
+  else if (a === 'closePay') closePay();
+  else if (a === 'submitPay') submitPay();
+  else if (a === 'saveProfile') saveProfile();
+  else if (a === 'logout') logout();
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'pyCode' && activeOrder !== null) draft[activeOrder] = e.target.value;
+});
+
+$('lBtn').addEventListener('click', doLogin);
+$('lPin').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// ================= BOOT =================
+if (getToken()) startApp();
+else showLogin();
+</script>
+</body>
+</html>
