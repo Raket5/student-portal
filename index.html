@@ -50,7 +50,7 @@
             color: #fff;
             border: 1px solid #444;
             border-radius: 30px;
-            padding: 12px 44px 12px 20px;
+            padding: 12px 20px;
             box-shadow: 0 6px 18px rgba(0,0,0,0.35);
             font-size: 15px;
             font-weight: bold;
@@ -61,20 +61,6 @@
             animation: pulse 2s infinite, slideUp 0.4s ease-out;
         }
         #installBanner:active { transform: translateX(-50%) scale(0.97); }
-        #bannerClose {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: auto;
-            margin: 0;
-            padding: 4px 10px;
-            background: rgba(255,255,255,0.15);
-            color: #fff;
-            font-size: 14px;
-            border-radius: 50%;
-            line-height: 1;
-        }
         @keyframes pulse {
             0%   { box-shadow: 0 0 0 0 rgba(37,211,102,0.7); }
             70%  { box-shadow: 0 0 0 12px rgba(37,211,102,0); }
@@ -130,7 +116,6 @@
 <!-- Install banner -->
 <div id="installBanner" role="button" aria-label="অ্যাপ ইনস্টল করুন">
     📲 অ্যাপ ইনস্টল করুন
-    <button id="bannerClose" aria-label="বন্ধ করুন" title="বন্ধ করুন">✕</button>
 </div>
 
 <!-- Manual instructions -->
@@ -145,7 +130,6 @@
 <script>
     // ================= CONFIG =================
     const API_URL = "https://script.google.com/macros/s/AKfycbzdBbJNyuPXYqTPYwb5ysQwr-Mr8zAN9NTjd6gxfgq66_ED415lXcVzIKaXasC3a0fBvA/exec";
-    const KEYS = { installed: 'pwa_installed', dismissed: 'pwa_banner_dismissed' };
     const LOG = '[PWA]';
 
     let currentUser = null;
@@ -159,24 +143,12 @@
         else console.log(`${LOG} [${t}] ${step}`);
     }
 
-    // ================= STORAGE =================
-    function storeSet(key, value) {
-        try { localStorage.setItem(key, value); log(`storage set: ${key}=${value}`); }
-        catch (e) { log(`storage write FAILED: ${key}`, e.message); }
-    }
-    function storeGet(key) {
-        try { return localStorage.getItem(key); }
-        catch (e) { log(`storage read FAILED: ${key}`, e.message); return null; }
-    }
-
     // ================= STATE CHECKS =================
     function isStandalone() {
         return window.matchMedia('(display-mode: standalone)').matches
             || window.matchMedia('(display-mode: fullscreen)').matches
             || window.navigator.standalone === true;
     }
-    function isInstalled() { return storeGet(KEYS.installed) === '1' || isStandalone(); }
-    function isDismissed() { return storeGet(KEYS.dismissed) === '1'; }
     function getPlatform() {
         const ua = navigator.userAgent;
         if (/iPad|iPhone|iPod/.test(ua)) return 'ios';
@@ -205,27 +177,16 @@
 
     window.addEventListener('appinstalled', () => {
         log('appinstalled FIRED: app was installed');
-        storeSet(KEYS.installed, '1');
         hideBanner();
     });
 
     // ================= INSTALL DECISION =================
+    // Banner browser e sob shomoy dekhabe; app hisebe cholle lukabe
     function checkInstallability(reason) {
         log(`checkInstallability() called from: ${reason}`);
 
         if (isStandalone()) {
             log('Running as installed app. Banner hidden.');
-            storeSet(KEYS.installed, '1');
-            hideBanner();
-            return;
-        }
-        if (isInstalled()) {
-            log('Install flag found in storage. Banner hidden.');
-            hideBanner();
-            return;
-        }
-        if (isDismissed()) {
-            log('User dismissed banner earlier. Banner hidden permanently.');
             hideBanner();
             return;
         }
@@ -264,10 +225,9 @@
             const choice = await deferredPrompt.userChoice;
             log('userChoice resolved', choice);
             if (choice.outcome === 'accepted') {
-                storeSet(KEYS.installed, '1');
                 hideBanner();
             } else {
-                log('User declined native prompt. Banner stays for a later try.');
+                log('User declined native prompt. Banner stays.');
             }
         } catch (err) {
             log('prompt() FAILED', err && err.message);
@@ -277,15 +237,7 @@
         }
     }
 
-    function dismissBanner(event) {
-        event.stopPropagation();
-        log('user explicitly dismissed banner');
-        storeSet(KEYS.dismissed, '1');
-        hideBanner();
-    }
-
     document.getElementById('installBanner').addEventListener('click', handleBannerClick);
-    document.getElementById('bannerClose').addEventListener('click', dismissBanner);
 
     // ================= MANUAL INSTRUCTIONS =================
     function openManual() {
@@ -427,7 +379,7 @@
     }
 
     // ================= BOOT =================
-    log('page loaded', { platform: getPlatform(), standalone: isStandalone(), installedFlag: storeGet(KEYS.installed), dismissedFlag: storeGet(KEYS.dismissed) });
+    log('page loaded', { platform: getPlatform(), standalone: isStandalone() });
     registerServiceWorker();
     checkInstallability('page load');
 </script>
