@@ -56,15 +56,23 @@ textarea{min-height:84px;resize:vertical}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hint{font-size:12px;color:var(--mu)}
 
-/* Python lessons */
-.lessons{display:flex;flex-direction:column;gap:10px}
-.lesson{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);cursor:pointer;border:1.5px solid transparent}
-.lesson.on{border-color:var(--g)}
-.lesson .n{width:34px;height:34px;border-radius:50%;background:var(--gs);color:var(--gd);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
-.lesson.done .n{background:var(--g);color:#fff}
-.lesson.locked{opacity:.7}
-.lesson .t{flex:1;font-size:14px;font-weight:600}
-.lesson .lk{font-size:16px}
+/* Python Layout & Drawer (W3Schools Style) */
+.py-layout{display:flex;flex-direction:column;height:calc(100vh - 140px)}
+.menu-toggle{display:flex;align-items:center;gap:10px;background:#fff;padding:12px 16px;border-radius:12px;font-weight:700;color:var(--gd);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:10px}
+.py-drawer{position:fixed;top:0;left:-320px;width:280px;height:100vh;background:#f8f9fa;z-index:1000;transition:left 0.3s ease;overflow-y:auto;box-shadow:4px 0 15px rgba(0,0,0,0.1);border-right:1px solid var(--line)}
+.py-drawer.open{left:0}
+.py-drawer .d-header{padding:16px;background:#e2e6ea;font-weight:700;color:var(--gd);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.py-drawer .d-close{font-size:20px;cursor:pointer;color:var(--mu)}
+.py-drawer ul{list-style:none;padding:0;margin:0}
+.py-drawer ul li{padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer;color:#333;display:flex;justify-content:space-between;align-items:center}
+.py-drawer ul li:hover{background:#e9ecef}
+.py-drawer ul li.active{background:#e8f8ee;color:var(--gd);font-weight:700;border-left:4px solid var(--gd)}
+.py-drawer ul li.locked{color:#aaa}
+.py-drawer ul li .tick{color:var(--g);font-size:16px}
+.drawer-overlay{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.4);z-index:999}
+.drawer-overlay.active{display:block}
+
+/* Code Editor */
 .code{font-family:Consolas,'Courier New',monospace;min-height:150px;font-size:14px;background:#0f172a;color:#e2e8f0;border-color:#0f172a;direction:ltr;text-align:left}
 .code:focus{background:#111c33;border-color:var(--g)}
 .out{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:Consolas,monospace;font-size:13px;white-space:pre-wrap;min-height:54px;direction:ltr;text-align:left;margin-top:10px}
@@ -327,12 +335,13 @@ function pickActive() {
 
 function viewPython() {
   const current = pickActive();
-  const list = lessons.map(l => `
-    <div class="lesson ${l.order === current ? 'on' : ''} ${l.done ? 'done' : ''} ${l.locked ? 'locked' : ''}" data-act="lesson" data-order="${l.order}">
-      <div class="n">${l.done ? '✔' : l.order}</div>
-      <div class="t">${esc(l.title)}</div>
-      ${l.locked ? '<div class="lk">🔒</div>' : ''}
-    </div>`).join('') || '<div class="empty">এখনো কোনো পাঠ যোগ হয়নি।</div>';
+  
+  // Drawer Menu List
+  const listItems = lessons.map(l => `
+    <li class="${l.order === current ? 'active' : ''} ${l.done ? 'done' : ''} ${l.locked ? 'locked' : ''}" data-act="lesson" data-order="${l.order}">
+      <span>${l.order}. ${esc(l.title)}</span>
+      ${l.done ? '<span class="tick">✔</span>' : (l.locked ? '<span>🔒</span>' : '')}
+    </li>`).join('') || '<li>এখনো কোনো পাঠ যোগ হয়নি।</li>';
 
   const L = lessons.find(l => l.order === current);
   let body = '';
@@ -346,10 +355,13 @@ function viewPython() {
     </div>`;
   } else if (L) {
     const code = draft[L.order] !== undefined ? draft[L.order] : L.starter;
+    const exampleBtn = L.example ? `<button class="btn alt" data-act="tryExample" type="button" style="margin-bottom:10px; padding:8px; font-size:13px;">💡 Try Code (উদাহরণ দেখুন)</button>` : '';
+
     body = `<div class="card">
       <h2>${esc(L.title)}</h2>
       <p>${esc(L.body)}</p>
       <p><b>কাজ:</b> ${esc(L.task)}</p>
+      ${exampleBtn}
       <textarea class="code" id="pyCode" spellcheck="false">${esc(code)}</textarea>
       ${pyReady
         ? '<button class="btn" data-act="runPy" type="button">▶ চালান ও যাচাই করুন</button>'
@@ -359,7 +371,26 @@ function viewPython() {
     </div>`;
   }
 
-  return `<div class="sec-title">পাঠসমূহ</div><div class="lessons">${list}</div>${body}`;
+  return `
+    <div class="py-layout">
+      <div class="menu-toggle" data-act="toggleDrawer">
+        ☰ <span>পাঠসমূহ (Lessons Menu)</span>
+      </div>
+      <div class="view" style="padding:0">
+        ${body}
+      </div>
+    </div>
+
+    <!-- Drawer Menu -->
+    <div class="drawer-overlay" id="drawerOverlay" data-act="closeDrawer"></div>
+    <div class="py-drawer" id="pyDrawer">
+      <div class="d-header">
+        <span>PYTHON TUTORIAL</span>
+        <span class="d-close" data-act="closeDrawer">✕</span>
+      </div>
+      <ul>${listItems}</ul>
+    </div>
+  `;
 }
 
 function viewPrivate() {
@@ -559,7 +590,29 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const a = el.dataset.act;
-  if (a === 'lesson') { activeOrder = Number(el.dataset.order); render(); }
+  
+  if (a === 'toggleDrawer') {
+    $('pyDrawer').classList.add('open');
+    $('drawerOverlay').classList.add('active');
+  }
+  else if (a === 'closeDrawer') {
+    $('pyDrawer').classList.remove('open');
+    $('drawerOverlay').classList.remove('active');
+  }
+  else if (a === 'lesson') { 
+    activeOrder = Number(el.dataset.order); 
+    render(); 
+    $('pyDrawer').classList.remove('open');
+    $('drawerOverlay').classList.remove('active');
+  }
+  else if (a === 'tryExample') {
+    const current = pickActive();
+    const L = lessons.find(l => l.order === current);
+    if (L && L.example && $('pyCode')) {
+      $('pyCode').value = L.example;
+      draft[L.order] = L.example;
+    }
+  }
   else if (a === 'loadPy') loadPython();
   else if (a === 'runPy') runLesson();
   else if (a === 'openPay') openPay();
