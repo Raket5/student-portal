@@ -10,279 +10,96 @@
 
     <style>
         :root {
-            --green: #25D366;
-            --green-dark: #128C7E;
-            --green-soft: #e8f8ee;
-            --ink: #1f2933;
-            --muted: #6b7280;
-            --line: #e5e7eb;
-            --danger: #dc2626;
-            --warn: #f97316;
+            --green: #25D366; --green-dark: #128C7E; --green-soft: #e8f8ee;
+            --ink: #1f2933; --muted: #6b7280; --line: #e5e7eb;
+            --danger: #dc2626; --warn: #f97316;
         }
         * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', 'Noto Sans Bengali', system-ui, sans-serif;
-            color: var(--ink);
-            background: #eef2f5;
-            min-height: 100vh;
-        }
+        body { margin: 0; font-family: 'Segoe UI', 'Noto Sans Bengali', system-ui, sans-serif; color: var(--ink); background: #eef2f5; min-height: 100vh; }
 
-        /* ---------- LOGIN ---------- */
-        #loginScreen {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: linear-gradient(160deg, #0f172a 0%, #1e293b 60%, #128C7E 140%);
-        }
-        .login-box {
-            width: 100%;
-            max-width: 380px;
-            background: #fff;
-            border-radius: 20px;
-            padding: 30px 24px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-        }
+        /* LOGIN */
+        #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(160deg, #0f172a 0%, #1e293b 60%, #128C7E 140%); }
+        .login-box { width: 100%; max-width: 380px; background: #fff; border-radius: 20px; padding: 30px 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
         .login-box .icon { font-size: 40px; text-align: center; }
         .login-box h1 { margin: 8px 0 4px; font-size: 20px; text-align: center; color: var(--green-dark); }
         .login-box .sub { text-align: center; font-size: 13px; color: var(--muted); margin: 0 0 22px; }
-        label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: #374151;
-            margin: 14px 0 6px;
-        }
-        input, select, textarea {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1.5px solid var(--line);
-            border-radius: 12px;
-            font-size: 15px;
-            font-family: inherit;
-            background: #fbfcfd;
-            color: var(--ink);
-        }
+        
+        /* FORM & BUTTONS */
+        label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin: 14px 0 6px; }
+        input, select, textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 15px; font-family: inherit; background: #fbfcfd; color: var(--ink); }
         textarea { min-height: 80px; resize: vertical; }
-        input:focus, select:focus, textarea:focus {
-            outline: none;
-            border-color: var(--green);
-            background: #fff;
-            box-shadow: 0 0 0 4px rgba(37,211,102,0.15);
-        }
-        .btn {
-            width: 100%;
-            padding: 14px;
-            margin-top: 16px;
-            border: none;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--green), var(--green-dark));
-            color: #fff;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); background: #fff; box-shadow: 0 0 0 4px rgba(37,211,102,0.15); }
+        .btn { width: 100%; padding: 14px; margin-top: 16px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--green), var(--green-dark)); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
         .btn:active { transform: scale(0.98); }
         .btn:disabled { opacity: .6; cursor: not-allowed; }
-        .msg {
-            display: none;
-            margin-top: 14px;
-            background: #fdecea;
-            color: var(--danger);
-            padding: 10px 12px;
-            border-radius: 10px;
-            font-size: 14px;
-        }
+        .msg { display: none; margin-top: 14px; background: #fdecea; color: var(--danger); padding: 10px 12px; border-radius: 10px; font-size: 14px; }
 
-        /* ---------- DASHBOARD ---------- */
+        /* DASHBOARD */
         #dashboardScreen { display: none; }
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            background: linear-gradient(135deg, var(--green), var(--green-dark));
-            color: #fff;
-            padding: 14px 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        .topbar { position: sticky; top: 0; z-index: 10; background: linear-gradient(135deg, var(--green), var(--green-dark)); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
         .topbar h2 { margin: 0; font-size: 17px; }
         .topbar small { opacity: .9; font-size: 12px; }
-        .logout {
-            width: auto;
-            margin: 0;
-            padding: 7px 14px;
-            border: 1px solid rgba(255,255,255,.5);
-            background: rgba(255,255,255,.15);
-            color: #fff;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
+        .logout { width: auto; margin: 0; padding: 7px 14px; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.15); color: #fff; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
 
         .wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 60px; }
 
-        .tabs {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
-            background: #fff;
-            padding: 6px;
-            border-radius: 14px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.06);
-            margin-bottom: 16px;
-        }
-        .tab {
-            border: none;
-            background: transparent;
-            padding: 10px 4px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--muted);
-            cursor: pointer;
-        }
-        .tab.active { background: var(--green-soft); color: var(--green-dark); }
+        .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 16px; }
+        .tabs.second { grid-template-columns: repeat(3, 1fr); margin-top: 6px; }
+        .tab { border: none; background: #fff; padding: 10px 4px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+        .tab.active { background: var(--green-soft); color: var(--green-dark); border: 1.5px solid var(--green); }
 
         .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
         .toolbar h3 { margin: 0; font-size: 16px; color: var(--green-dark); }
-        .refresh {
-            width: auto;
-            margin: 0;
-            padding: 7px 12px;
-            border: none;
-            border-radius: 10px;
-            background: var(--green-soft);
-            color: var(--green-dark);
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
+        .refresh { width: auto; margin: 0; padding: 7px 12px; border: none; border-radius: 10px; background: var(--green-soft); color: var(--green-dark); font-size: 13px; font-weight: 700; cursor: pointer; }
 
-        .form-card {
-            background: #fff;
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 16px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.05);
-        }
+        .form-card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
         .form-card h4 { margin: 0 0 4px; font-size: 15px; color: var(--green-dark); }
-        .form-card .btn { margin-top: 14px; }
         .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-        .card {
-            background: #fff;
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.05);
-            border-left: 4px solid var(--green);
-        }
+        .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.05); border-left: 4px solid var(--green); }
         .card h4 { margin: 0 0 8px; font-size: 16px; color: var(--green-dark); }
         .card p { margin: 4px 0; font-size: 14px; color: #555; line-height: 1.6; }
         .card .meta { font-size: 12px; color: #888; }
         .card .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-        .small-btn {
-            width: auto;
-            margin: 0;
-            padding: 8px 12px;
-            border: none;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            background: var(--green-soft);
-            color: var(--green-dark);
-        }
+        .small-btn { width: auto; margin: 0; padding: 8px 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; background: var(--green-soft); color: var(--green-dark); }
         .small-btn.danger { background: #fdecea; color: var(--danger); }
         .small-btn.warn { background: #fff7ed; color: #9a3412; }
-        .join {
-            display: block;
-            margin-top: 10px;
-            padding: 10px;
-            text-align: center;
-            background: #007bff;
-            color: #fff;
-            border-radius: 10px;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 14px;
-        }
-        .badge {
-            display: inline-block;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 20px;
-            margin-left: 6px;
-            background: var(--green-soft);
-            color: var(--green-dark);
-        }
+        .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; margin-left: 6px; background: var(--green-soft); color: var(--green-dark); }
         .badge.Pending { background: #fff7ed; color: #9a3412; }
         .badge.Blocked, .badge.Rejected { background: #fdecea; color: var(--danger); }
 
         .student { display: flex; gap: 12px; align-items: flex-start; }
-        .student img {
-            width: 64px; height: 64px; border-radius: 12px; object-fit: cover;
-            background: #eee; flex-shrink: 0;
-        }
+        .student img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #eee; flex-shrink: 0; }
         .student .info { flex: 1; min-width: 0; }
-
         .filter { margin-bottom: 12px; }
         .filter select { padding: 10px 12px; }
-
-        .empty {
-            text-align: center;
-            color: var(--muted);
-            padding: 30px 10px;
-            background: #fff;
-            border-radius: 14px;
-        }
+        .empty { text-align: center; color: var(--muted); padding: 30px 10px; background: #fff; border-radius: 14px; }
         .loading { text-align: center; color: var(--muted); padding: 20px; display: none; }
 
-        #toast {
-            display: none;
-            position: fixed;
-            left: 50%;
-            bottom: 20px;
-            transform: translateX(-50%);
-            background: #1f2933;
-            color: #fff;
-            padding: 12px 18px;
-            border-radius: 12px;
-            font-size: 14px;
-            z-index: 999;
-            max-width: 90%;
-            text-align: center;
-        }
+        #toast { display: none; position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1f2933; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; z-index: 999; max-width: 90%; text-align: center; }
         #toast.bad { background: var(--danger); }
+        
+        .code-area { font-family: monospace; font-size: 14px; background: #0f172a; color: #e2e8f0; border-color: #0f172a; direction: ltr; text-align: left; }
     </style>
 </head>
 <body translate="no">
 
-<!-- ================= LOGIN ================= -->
+<!-- LOGIN -->
 <div id="loginScreen">
     <div class="login-box">
         <div class="icon">🛡️</div>
         <h1>Admin Panel</h1>
         <p class="sub">অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন</p>
-
         <label for="email">ইমেইল</label>
-        <input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
-
+        <input id="email" type="email" placeholder="admin@example.com">
         <label for="password">পাসওয়ার্ড</label>
-        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
-
+        <input id="password" type="password" placeholder="••••••••">
         <button id="loginBtn" class="btn" type="button">লগইন করুন</button>
         <div class="msg" id="loginMsg"></div>
     </div>
 </div>
 
-<!-- ================= DASHBOARD ================= -->
+<!-- DASHBOARD -->
 <div id="dashboardScreen">
     <div class="topbar">
         <div>
@@ -293,11 +110,17 @@
     </div>
 
     <div class="wrap">
+        <!-- Tabs Row 1 -->
         <div class="tabs">
             <button class="tab active" data-act="tab" data-tab="notices" type="button">📌 নোটিশ</button>
-            <button class="tab" data-act="tab" data-tab="free" type="button">🆓 ফ্রি</button>
-            <button class="tab" data-act="tab" data-tab="private" type="button">⭐ প্রাইভেট</button>
+            <button class="tab" data-act="tab" data-tab="lessons" type="button">📖 লেসন</button>
             <button class="tab" data-act="tab" data-tab="students" type="button">👥 শিক্ষার্থী</button>
+        </div>
+        <!-- Tabs Row 2 -->
+        <div class="tabs second">
+            <button class="tab" data-act="tab" data-tab="free" type="button">🆓 ফ্রি ক্লাস</button>
+            <button class="tab" data-act="tab" data-tab="private" type="button">⭐ প্রাইভেট ক্লাস</button>
+            <button class="tab" data-act="tab" data-tab="payments" type="button">💳 পেমেন্ট</button>
         </div>
 
         <div class="toolbar">
@@ -313,27 +136,17 @@
 <div id="toast"></div>
 
 <script>
-    // ================= CONFIG =================
     const API_URL = "https://script.google.com/macros/s/AKfycbzdBbJNyuPXYqTPYwb5ysQwr-Mr8zAN9NTjd6gxfgq66_ED415lXcVzIKaXasC3a0fBvA/exec";
-    const LOG = '[ADMIN]';
-
     const $ = id => document.getElementById(id);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    // Login তথ্য শুধু memory তে থাকে। Refresh দিলে আবার লগইন করতে হবে।
-    let auth = null;          // { email, password }
+    let auth = null;
     let adminName = 'Admin';
     let tab = 'notices';
     let studentFilter = 'Pending';
-    let data = { notices: [], free: [], private: [], students: [] };
-
-    function log(msg, d) {
-        if (d !== undefined) console.log(LOG, msg, d);
-        else console.log(LOG, msg);
-    }
-
-    function esc(v) {
-        return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
+    
+    // Data store
+    let data = { notices: [], lessons: [], free: [], private: [], students: [], payments: [] };
 
     function toast(msg, bad = false) {
         const t = $('toast');
@@ -344,7 +157,6 @@
         toast.timer = setTimeout(() => { t.style.display = 'none'; }, 2800);
     }
 
-    // সব admin request এ email ও password POST body তে যায়, URL এ নয়
     async function api(action, extra = {}) {
         const body = { action, email: auth.email, password: auth.password, ...extra };
         const res = await fetch(API_URL, {
@@ -355,88 +167,65 @@
         return res.json();
     }
 
-    // ================= LOGIN =================
+    // LOGIN
     async function handleLogin() {
         const email = $('email').value.trim();
         const password = $('password').value;
         const msg = $('loginMsg');
-
-        if (!email || !password) {
-            msg.textContent = 'ইমেইল ও পাসওয়ার্ড দিন।';
-            msg.style.display = 'block';
-            return;
-        }
-
-        $('loginBtn').disabled = true;
-        $('loginBtn').textContent = 'অপেক্ষা করুন...';
-        msg.style.display = 'none';
-
+        if (!email || !password) { msg.textContent = 'ইমেইল ও পাসওয়ার্ড দিন।'; msg.style.display = 'block'; return; }
+        $('loginBtn').disabled = true; $('loginBtn').textContent = 'অপেক্ষা করুন...'; msg.style.display = 'none';
         try {
             auth = { email, password };
             const r = await api('adminLogin');
             if (r.status === 'success') {
-                log('login success');
                 adminName = r.name || 'Admin';
                 $('password').value = '';
-                enterDashboard();
+                $('loginScreen').style.display = 'none';
+                $('dashboardScreen').style.display = 'block';
+                $('welcomeText').textContent = `স্বাগতম, ${adminName}`;
+                loadAll();
             } else {
-                auth = null;
-                msg.textContent = r.message || 'লগইন ব্যর্থ হয়েছে।';
-                msg.style.display = 'block';
+                auth = null; msg.textContent = r.message || 'লগইন ব্যর্থ হয়েছে।'; msg.style.display = 'block';
             }
         } catch (err) {
-            auth = null;
-            log('login network error', err && err.message);
-            msg.textContent = 'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।';
-            msg.style.display = 'block';
+            auth = null; msg.textContent = 'নেটওয়ার্ক সমস্যা।'; msg.style.display = 'block';
         }
-
-        $('loginBtn').disabled = false;
-        $('loginBtn').textContent = 'লগইন করুন';
+        $('loginBtn').disabled = false; $('loginBtn').textContent = 'লগইন করুন';
     }
 
     function logout() {
-        log('logout');
-        auth = null;
-        data = { notices: [], free: [], private: [], students: [] };
-        $('dashboardScreen').style.display = 'none';
-        $('loginScreen').style.display = 'flex';
-        $('email').value = '';
-        $('password').value = '';
+        auth = null; data = { notices: [], lessons: [], free: [], private: [], students: [], payments: [] };
+        $('dashboardScreen').style.display = 'none'; $('loginScreen').style.display = 'flex';
+        $('email').value = ''; $('password').value = '';
     }
 
-    function enterDashboard() {
-        $('loginScreen').style.display = 'none';
-        $('dashboardScreen').style.display = 'block';
-        $('welcomeText').textContent = `স্বাগতম, ${adminName}`;
-        loadAll();
-    }
-
-    // ================= DATA =================
+    // LOAD DATA
     async function loadAll() {
         $('loading').style.display = 'block';
         try {
             const r = await api('adminData');
             if (r.status === 'success') {
-                data = {
-                    notices: r.notices || [],
-                    free: r.free || [],
-                    private: r.private || [],
-                    students: r.students || []
-                };
-                log('data loaded');
+                data.notices = r.notices || [];
+                data.free = r.free || [];
+                data.private = r.private || [];
+                data.students = r.students || [];
+                
+                // lessons & payments load separately
+                const l = await api('getAllLessons'); // Needs Code.gs update if not present, but we use getLessons logic
+                if (l.status === 'success') data.lessons = l.lessons;
+                
+                const p = await api('listPayments');
+                if (p.status === 'success') data.payments = p.data;
             } else {
                 toast(r.message || 'ডেটা আনা যায়নি।', true);
             }
         } catch (err) {
-            log('load failed', err && err.message);
             toast('নেটওয়ার্ক সমস্যা।', true);
         }
         $('loading').style.display = 'none';
         render();
     }
 
-    // লেখা/মোছার পর পুরো ডেটা আবার আনি, যাতে সারি নম্বর ঠিক থাকে
     async function doAction(action, extra, okMsg) {
         try {
             const r = await api(action, extra);
@@ -447,147 +236,169 @@
                 toast(r.message || 'কিছু একটা ভুল হয়েছে।', true);
             }
         } catch (err) {
-            log('action failed', err && err.message);
             toast('নেটওয়ার্ক সমস্যা।', true);
         }
     }
 
-    // ================= RENDER =================
+    // RENDER
     function render() {
-        const titles = { notices: 'নোটিশ বোর্ড', free: 'ফ্রি ক্লাস', private: 'প্রাইভেট ক্লাস', students: 'শিক্ষার্থী ব্যবস্থাপনা' };
+        const titles = { notices: 'নোটিশ বোর্ড', lessons: 'লেসন ম্যানেজমেন্ট', free: 'ফ্রি ক্লাস', private: 'প্রাইভেট ক্লাস', students: 'শিক্ষার্থী', payments: 'পেমেন্ট যাচাই' };
         $('sectionTitle').textContent = titles[tab];
         document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 
         const c = $('content');
         if (tab === 'notices') c.innerHTML = noticeForm() + noticeList();
+        else if (tab === 'lessons') c.innerHTML = lessonForm() + lessonList();
         else if (tab === 'students') c.innerHTML = studentView();
+        else if (tab === 'payments') c.innerHTML = paymentView();
         else c.innerHTML = classForm() + classList();
     }
 
-    // ---------- Notices ----------
+    // ---------- NOTICES ----------
     function noticeForm() {
-        return `
-        <div class="form-card">
+        return `<div class="form-card">
             <h4>➕ নতুন নোটিশ</h4>
-            <label for="nText">নোটিশ লিখুন</label>
+            <label>নোটিশ লিখুন</label>
             <textarea id="nText" placeholder="নোটিশের লেখা"></textarea>
-            <label for="nTarget">কাদের জন্য</label>
-            <select id="nTarget">
-                <option value="All">সবার জন্য</option>
-                <option value="Free">ফ্রি শিক্ষার্থী</option>
-                <option value="Private">প্রাইভেট শিক্ষার্থী</option>
-            </select>
+            <label>কাদের জন্য</label>
+            <select id="nTarget"><option value="All">সবার জন্য</option><option value="Free">ফ্রি</option><option value="Private">প্রাইভেট</option></select>
             <button class="btn" data-act="addNotice" type="button">নোটিশ যোগ করুন</button>
         </div>`;
     }
-
     function noticeList() {
         if (!data.notices.length) return '<div class="empty">কোনো নোটিশ নেই।</div>';
-        return data.notices.map(n => `
-            <div class="card">
-                <p style="font-weight:700;color:#1f2933">📢 ${esc(n.NoticeText)}</p>
-                <p class="meta">📅 ${esc(n.Date)} | 🎯 ${esc(n.TargetAudience)}</p>
-                <div class="actions">
-                    <button class="small-btn danger" data-act="delNotice" data-row="${esc(n._row)}" type="button">🗑️ মুছুন</button>
-                </div>
-            </div>`).join('');
+        return data.notices.map(n => `<div class="card">
+            <p style="font-weight:700;color:#1f2933">📢 ${esc(n.NoticeText)}</p>
+            <p class="meta">📅 ${esc(n.Date)} | 🎯 ${esc(n.TargetAudience)}</p>
+            <div class="actions"><button class="small-btn danger" data-act="delNotice" data-row="${esc(n._row)}" type="button">🗑️ মুছুন</button></div>
+        </div>`).join('');
     }
 
-    // ---------- Classes ----------
-    function classForm() {
-        return `
-        <div class="form-card">
-            <h4>➕ নতুন ক্লাস (${tab === 'free' ? 'ফ্রি' : 'প্রাইভেট'})</h4>
-            <label for="cSubject">বিষয়</label>
-            <input id="cSubject" type="text" placeholder="যেমন: গণিত">
-            <label for="cTeacher">শিক্ষকের নাম</label>
-            <input id="cTeacher" type="text" placeholder="শিক্ষকের নাম">
+    // ---------- LESSONS (NEW) ----------
+    function lessonForm() {
+        return `<div class="form-card">
+            <h4>➕ নতুন লেসন</h4>
             <div class="row2">
-                <div>
-                    <label for="cDate">তারিখ</label>
-                    <input id="cDate" type="date">
-                </div>
-                <div>
-                    <label for="cTime">সময়</label>
-                    <input id="cTime" type="text" placeholder="যেমন: ৭:০০ PM">
-                </div>
+                <div><label>লেসন নম্বর (Order)</label><input id="lOrder" type="number" placeholder="যেমন: 1"></div>
+                <div><label>টাইপ</label><select id="lAccess"><option value="free">ফ্রি</option><option value="paid">প্রাইভেট (paid)</option></select></div>
             </div>
-            <label for="cBatch">ব্যাচ (ঐচ্ছিক)</label>
-            <input id="cBatch" type="text" placeholder="যেমন: ব্যাচ A">
-            <label for="cLink">ক্লাসের লিংক</label>
-            <input id="cLink" type="url" placeholder="https://meet.google.com/...">
+            <label>শিরোনাম (Title)</label><input id="lTitle" type="text" placeholder="যেমন: ভ্যারিয়েবল ও যোগফল">
+            <label>বর্ণনা (Body)</label><textarea id="lBody" placeholder="লেসনের বিস্তারিত ব্যাখ্যা"></textarea>
+            <label>কাজ (Task)</label><textarea id="lTask" placeholder="শিক্ষার্থীকে কী করতে হবে"></textarea>
+            <label>প্রত্যাশিত আউটপুট (Expected)</label><input id="lExpected" type="text" placeholder="যেমন: 15">
+            <label>স্টার্টার কোড (Starter)</label><textarea id="lStarter" class="code-area" placeholder="a = 7\nb = 8"></textarea>
+            <label>উদাহরণ কোড (Example)</label><textarea id="lExample" class="code-area" placeholder="a = 7\nb = 8\nprint(a+b)"></textarea>
+            <p class="meta" style="margin-top:6px">* এখানে স্বাভাবিকভাবে Enter চেপে লাইন ব্রেক করুন।</p>
+            <button class="btn" data-act="addLesson" type="button">লেসন যোগ করুন</button>
+        </div>`;
+    }
+    function lessonList() {
+        if (!data.lessons.length) return '<div class="empty">কোনো লেসন নেই।</div>';
+        return data.lessons.map(l => `<div class="card" style="border-left-color: ${l.access === 'paid' ? 'var(--warn)' : 'var(--green)'}">
+            <h4>${l.order}. ${esc(l.title)} <span class="badge ${l.access === 'paid' ? 'Pending' : ''}">${l.access}</span></h4>
+            <p>${esc(l.body)}</p>
+            <p class="meta">Task: ${esc(l.task)}</p>
+            <div class="actions">
+                <button class="small-btn danger" data-act="delLesson" data-order="${l.order}" type="button">🗑️ মুছুন</button>
+            </div>
+        </div>`).join('');
+    }
+
+    // ---------- CLASSES ----------
+    function classForm() {
+        return `<div class="form-card">
+            <h4>➕ নতুন ক্লাস (${tab === 'free' ? 'ফ্রি' : 'প্রাইভেট'})</h4>
+            <label>বিষয়</label><input id="cSubject" type="text" placeholder="যেমন: গণিত">
+            <label>শিক্ষকের নাম</label><input id="cTeacher" type="text" placeholder="শিক্ষকের নাম">
+            <div class="row2">
+                <div><label>তারিখ</label><input id="cDate" type="date"></div>
+                <div><label>সময়</label><input id="cTime" type="text" placeholder="যেমন: ৭:০০ PM"></div>
+            </div>
+            <label>ব্যাচ (ঐচ্ছিক)</label><input id="cBatch" type="text" placeholder="যেমন: ব্যাচ A">
+            <label>ক্লাসের লিংক</label><input id="cLink" type="url" placeholder="https://meet.google.com/...">
             <button class="btn" data-act="addClass" type="button">ক্লাস যোগ করুন</button>
         </div>`;
     }
-
     function classList() {
         const list = data[tab] || [];
         if (!list.length) return '<div class="empty">কোনো ক্লাস নেই।</div>';
         return list.map(cl => {
             const link = /^https?:\/\//.test(cl.MeetLink || '') ? cl.MeetLink : '#';
-            return `
-            <div class="card">
+            return `<div class="card">
                 <h4>${esc(cl.Subject)}</h4>
                 <p>👨‍🏫 ${esc(cl.TeacherName)}</p>
                 <p>📅 ${esc(cl.Date)} | ⏰ ${esc(cl.Time)}</p>
                 ${cl.BatchName ? `<p>👥 ব্যাচ: ${esc(cl.BatchName)}</p>` : ''}
                 <a class="join" href="${esc(link)}" target="_blank" rel="noopener">🎥 ক্লাসের লিংক</a>
-                <div class="actions">
-                    <button class="small-btn danger" data-act="delClass" data-row="${esc(cl._row)}" type="button">🗑️ মুছুন</button>
-                </div>
+                <div class="actions"><button class="small-btn danger" data-act="delClass" data-row="${esc(cl._row)}" type="button">🗑️ মুছুন</button></div>
             </div>`;
         }).join('');
     }
 
-    // ---------- Students ----------
+    // ---------- STUDENTS ----------
     function studentView() {
         const filters = ['Pending', 'Approved', 'Blocked', 'Rejected', 'All'];
         const labels = { Pending: 'অপেক্ষমাণ', Approved: 'অনুমোদিত', Blocked: 'ব্লক', Rejected: 'প্রত্যাখ্যাত', All: 'সব' };
-        const select = `
-            <div class="filter">
-                <select id="sFilter">
-                    ${filters.map(f => `<option value="${f}" ${f === studentFilter ? 'selected' : ''}>${labels[f]}</option>`).join('')}
-                </select>
-            </div>`;
-
+        const select = `<div class="filter"><select id="sFilter">${filters.map(f => `<option value="${f}" ${f === studentFilter ? 'selected' : ''}>${labels[f]}</option>`).join('')}</select></div>`;
         const list = data.students.filter(s => studentFilter === 'All' || s.Status === studentFilter);
         if (!list.length) return select + '<div class="empty">এই তালিকায় কোনো শিক্ষার্থী নেই।</div>';
-
-        return select + list.map(s => `
-            <div class="card">
-                <div class="student">
-                    ${s.PhotoURL ? `<img src="${esc(s.PhotoURL)}" alt="ছবি">` : '<img alt="">'}
-                    <div class="info">
-                        <h4>${esc(s.Name)} <span class="badge ${esc(s.Status)}">${esc(s.Status)}</span></h4>
-                        <p class="meta">${esc(s.StudentID)}</p>
-                        <p>📞 ${esc(s.Phone)} | 👪 ${esc(s.ParentPhone)}</p>
-                        <p>🏫 ${esc(s.School)} | শ্রেণি: ${esc(s.Class)} | রোল: ${esc(s.RollNo)}</p>
-                    </div>
+        return select + list.map(s => `<div class="card">
+            <div class="student">
+                ${s.PhotoURL ? `<img src="${esc(s.PhotoURL)}" alt="ছবি">` : '<img alt="">'}
+                <div class="info">
+                    <h4>${esc(s.Name)} <span class="badge ${esc(s.Status)}">${esc(s.Status)}</span></h4>
+                    <p class="meta">${esc(s.StudentID)}</p>
+                    <p>📞 ${esc(s.Phone)} | 👪 ${esc(s.ParentPhone)}</p>
+                    <p>🏫 ${esc(s.School)} | শ্রেণি: ${esc(s.Class)} | রোল: ${esc(s.RollNo)}</p>
+                    <p class="meta">Access: ${esc(s.AccessUntil || 'N/A')}</p>
                 </div>
-                <div class="actions">
-                    ${s.Status !== 'Approved' ? `<button class="small-btn" data-act="setStatus" data-id="${esc(s.StudentID)}" data-status="Approved" type="button">✅ অনুমোদন</button>` : ''}
-                    ${s.Status !== 'Blocked' ? `<button class="small-btn warn" data-act="setStatus" data-id="${esc(s.StudentID)}" data-status="Blocked" type="button">⛔ ব্লক</button>` : ''}
-                    ${s.Status !== 'Rejected' ? `<button class="small-btn danger" data-act="setStatus" data-id="${esc(s.StudentID)}" data-status="Rejected" type="button">✖ প্রত্যাখ্যান</button>` : ''}
-                </div>
-            </div>`).join('');
+            </div>
+            <div class="actions">
+                ${s.Status !== 'Approved' ? `<button class="small-btn" data-act="setStatus" data-id="${esc(s.StudentID)}" data-status="Approved" type="button">✅ অনুমোদন</button>` : ''}
+                ${s.Status !== 'Blocked' ? `<button class="small-btn warn" data-act="setStatus" data-id="${esc(s.StudentID)}" data-status="Blocked" type="button">⛔ ব্লক</button>` : ''}
+                ${s.Status !== 'Rejected' ? `<button class="small-btn danger" data-act="setStatus" data-id="${esc(s.StudentID)}" data-status="Rejected" type="button">✖ প্রত্যাখ্যান</button>` : ''}
+            </div>
+        </div>`).join('');
     }
 
-    // ================= ACTIONS =================
+    // ---------- PAYMENTS (NEW) ----------
+    function paymentView() {
+        const list = data.payments || [];
+        if (!list.length) return '<div class="empty">কোনো পেমেন্ট রেকর্ড নেই।</div>';
+        return list.map(p => `<div class="card">
+            <h4>${esc(p.StudentName)} <span class="badge ${p.Status}">${esc(p.Status)}</span></h4>
+            <p class="meta">Student ID: ${esc(p.StudentID)}</p>
+            <p>💰 ${esc(p.Amount)} ৳ | মাধ্যম: ${esc(p.Method)}</p>
+            <p>🔑 TrxID: <b>${esc(p.TrxID)}</b></p>
+            <p class="meta">জমা: ${esc(p.SubmittedAt)}</p>
+            ${p.Status === 'Pending' ? `<div class="actions">
+                <button class="small-btn" data-act="verifyPay" data-id="${esc(p.PaymentID)}" type="button">✅ ভেরিফাই</button>
+                <button class="small-btn danger" data-act="rejectPay" data-id="${esc(p.PaymentID)}" type="button">✖ বাতিল</button>
+            </div>` : ''}
+        </div>`).join('');
+    }
+
+    // ACTIONS
     function addNotice() {
         const text = $('nText').value.trim();
         if (!text) { toast('নোটিশ লিখুন।', true); return; }
         doAction('addNotice', { NoticeText: text, TargetAudience: $('nTarget').value }, 'নোটিশ যোগ হয়েছে।');
     }
 
+    function addLesson() {
+        const f = {
+            Order: $('lOrder').value, Title: $('lTitle').value.trim(), Access: $('lAccess').value,
+            Body: $('lBody').value.trim(), Task: $('lTask').value.trim(), Expected: $('lExpected').value.trim(),
+            Starter: $('lStarter').value, Example: $('lExample').value
+        };
+        if (!f.Order || !f.Title) { toast('লেসন নম্বর ও শিরোনাম দিন।', true); return; }
+        doAction('addLesson', f, 'লেসন যোগ হয়েছে।');
+    }
+
     function addClass() {
         const f = {
-            type: tab,
-            Subject: $('cSubject').value.trim(),
-            TeacherName: $('cTeacher').value.trim(),
-            Date: $('cDate').value,
-            Time: $('cTime').value.trim(),
-            BatchName: $('cBatch').value.trim(),
-            MeetLink: $('cLink').value.trim()
+            type: tab, Subject: $('cSubject').value.trim(), TeacherName: $('cTeacher').value.trim(),
+            Date: $('cDate').value, Time: $('cTime').value.trim(), BatchName: $('cBatch').value.trim(), MeetLink: $('cLink').value.trim()
         };
         if (!f.Subject) { toast('বিষয়ের নাম দিন।', true); return; }
         if (!/^https?:\/\//.test(f.MeetLink)) { toast('সঠিক লিংক দিন (https:// দিয়ে শুরু)।', true); return; }
@@ -599,31 +410,33 @@
         doAction(action, extra, okMsg);
     }
 
-    // ================= EVENTS =================
+    // EVENTS
     document.addEventListener('click', e => {
         const el = e.target.closest('[data-act]');
         if (!el) return;
         const act = el.dataset.act;
 
-        if (act === 'tab') {
-            tab = el.dataset.tab;
-            render();
-        }
+        if (act === 'tab') { tab = el.dataset.tab; render(); }
         else if (act === 'addNotice') addNotice();
+        else if (act === 'addLesson') addLesson();
         else if (act === 'addClass') addClass();
         else if (act === 'delNotice') confirmDelete('deleteNotice', { row: el.dataset.row }, 'নোটিশ মুছে ফেলা হয়েছে।');
         else if (act === 'delClass') confirmDelete('deleteClass', { type: tab, row: el.dataset.row }, 'ক্লাস মুছে ফেলা হয়েছে।');
+        else if (act === 'delLesson') confirmDelete('deleteLesson', { order: el.dataset.order }, 'লেসন মুছে ফেলা হয়েছে।');
         else if (act === 'setStatus') {
             const labels = { Approved: 'অনুমোদিত', Blocked: 'ব্লক', Rejected: 'প্রত্যাখ্যাত' };
             doAction('setStudentStatus', { studentId: el.dataset.id, status: el.dataset.status }, `শিক্ষার্থী ${labels[el.dataset.status]} করা হয়েছে।`);
         }
+        else if (act === 'verifyPay') {
+            doAction('setPaymentStatus', { paymentId: el.dataset.id, status: 'Verified' }, 'পেমেন্ট ভেরিফাই হয়েছে, অ্যাক্সেস চালু হলো।');
+        }
+        else if (act === 'rejectPay') {
+            doAction('setPaymentStatus', { paymentId: el.dataset.id, status: 'Rejected' }, 'পেমেন্ট বাতিল করা হয়েছে।');
+        }
     });
 
     document.addEventListener('change', e => {
-        if (e.target.id === 'sFilter') {
-            studentFilter = e.target.value;
-            render();
-        }
+        if (e.target.id === 'sFilter') { studentFilter = e.target.value; render(); }
     });
 
     $('loginBtn').addEventListener('click', handleLogin);
